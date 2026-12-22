@@ -214,9 +214,15 @@ def cmd_doctor(_args: argparse.Namespace) -> int:
     db = TokenDB()
     c = Collector(db)
     print(f"⚡ {APP_NAME} v{__version__} Doctor Diagnostics")
-    print(f"  Config: {cfg['host']}:{cfg['port']} | Currency: {cfg['currency']} | Style: {cfg.get('ui', {}).get('style_preset', 'adwaita-glass')}")
+    print(f"  Config: {cfg['host']}:{cfg['port']} | Currency: {cfg['currency']} | Style: {cfg.get('ui', {}).get('style_preset', 'adwaita')}")
     health = _api_request("GET", "/api/health")
     print(f"  Daemon: {'RUNNING' if (health and health.get('ok')) else 'OFFLINE'}")
+    limits = c.get_limits(cfg, force=True)
+    print("  Live limits:")
+    for prov_name, prov in (limits.get("providers") or {}).items():
+        st_lbl = str(prov.get("status", "unknown")).upper()
+        detail = prov.get("error") or f"{len(prov.get('buckets', []))} bucket(s)"
+        print(f"    • {prov_name:<16} [{st_lbl}]  {detail}")
     print("  Watchers:")
     for st in c.watcher_statuses():
         state = "DETECTED" if st["detected"] else "not found"

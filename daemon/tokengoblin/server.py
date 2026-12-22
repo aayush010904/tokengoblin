@@ -13,7 +13,7 @@ from . import APP_NAME, TAGLINE, __version__
 from .adapters.base import make_dedup_key, resolve_project_name
 from .adapters.otlp import parse_otlp_logs, parse_otlp_metrics
 from .collector import Collector
-from .config import get_adapters_dir, load_config, update_config
+from .config import SUBSCRIPTION_PLANS, compute_effective_budget, get_adapters_dir, load_config, update_config
 from .db import TokenDB
 from .pricing import get_full_pricing_table
 from .proxy import LocalReverseProxy
@@ -104,11 +104,17 @@ class TokenGoblinServer:
 
                 if path == "/api/summary":
                     rng = (qs.get("range") or ["today"])[0]
-                    data = srv.db.get_summary(rng, cfg)
+                    live_limits = srv.collector.get_limits(cfg, non_blocking=True)
+                    data = srv.db.get_summary(rng, cfg, live_limits=live_limits)
                     data["app"] = APP_NAME
                     data["version"] = __version__
                     data["proxy_running"] = srv.proxy.running
                     self._send_json(200, data)
+                    return
+
+                if path == "/api/limits":
+                    force = (qs.get("refresh") or ["0"])[0] in ("1", "true", "yes")
+                    self._send_json(200, srv.collector.get_limits(cfg, force=force, non_blocking=not force))
                     return
 
                 if path == "/api/timeline":
@@ -123,6 +129,13 @@ class TokenGoblinServer:
 
                 if path == "/api/config":
                     self._send_json(200, cfg)
+                    return
+
+                if path == "/api/plans":
+                    self._send_json(200, {
+                        "plans": SUBSCRIPTION_PLANS,
+                        "effective": compute_effective_budget(cfg),
+                    })
                     return
 
                 if path == "/api/pricing":
@@ -200,8 +213,8 @@ class TokenGoblinServer:
                     return
 
                 if path == "/api/scan":
-                    added = srv.collector.scan_once()
-                    self._send_json(200, {"ok": True, "inserted": added})
+                    added = srv.collector.scan_once(force_limits=True, async_limits=True)
+                    self._send_json(200, {"ok": True, "inserted": added, "limits_refreshing": True})
                     return
 
                 if path == "/api/alerts/ack":

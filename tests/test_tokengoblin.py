@@ -421,6 +421,270 @@ class TokenGoblinTestSuite(unittest.TestCase):
         # Re-scan without WAL/DB changes yields 0 duplicate reads
         self.assertEqual(len(watcher.scan(self.db, home=self.home)), 0)
 
+    def test_live_limits_antigravity_and_codex(self) -> None:
+        from tokengoblin.config import DEFAULT_CONFIG
+        from tokengoblin.limits import (
+            fetch_antigravity_limits,
+            fetch_codex_limits,
+            parse_agy_usage_json,
+        )
+
+        # 1. No fake hardcoded token caps in defaults
+        self.assertEqual(DEFAULT_CONFIG["quotas"], [])
+        self.assertEqual(DEFAULT_CONFIG["ui"]["style_preset"], "adwaita")
+        self.assertEqual(DEFAULT_CONFIG["ui"]["accent"], "blue")
+        self.assertFalse(DEFAULT_CONFIG["ui"]["enable_glow"])
+
+        # 2. Parse official `agy usage --json` envelope (Gemini + Claude/GPT + epoch sentinel)
+        now = 1_800_000_000.0
+        import datetime as dt
+
+        future_5h = dt.datetime.fromtimestamp(now + 7200, tz=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+        future_wk = dt.datetime.fromtimestamp(now + 86400 * 3, tz=dt.timezone.utc).isoformat().replace("+00:00", "Z")
+        payload = {
+            "status": "SUCCESS",
+            "command": {
+                "name": "usage",
+                "data": {
+                    "groups": [
+                        {
+                            "name": "Gemini Models",
+                            "buckets": [
+                                {
+                                    "id": "gemini-5h",
+                                    "window": "5h",
+                                    "remaining_fraction": 0.65,
+                                    "reset_time": future_5h,
+                                },
+                                {
+                                    "id": "gemini-weekly",
+                                    "window": "weekly",
+                                    "remaining_fraction": 1.0,
+                                    "reset_time": "1970-01-01T00:00:00Z",
+                                },
+                            ],
+                        },
+                        {
+                            "name": "Claude and GPT models",
+                            "buckets": [
+                                {
+                                    "id": "3p-5h",
+                                    "window": "5h",
+                                    "remaining_fraction": 0.25,
+                                    "reset_time": future_5h,
+                                },
+                                {
+                                    "id": "3p-weekly",
+                                    "window": "weekly",
+                                    "remaining_fraction": 0.80,
+                                    "reset_time": future_wk,
+                                },
+                            ],
+                        },
+                    ]
+                },
+            },
+        }
+        buckets = parse_agy_usage_json(payload, now=now)
+        self.assertEqual(len(buckets), 4)
+        self.assertEqual(buckets[0]["label"], "Gemini (5h)")
+        self.assertAlmostEqual(buckets[0]["used_pct"], 35.0, places=1)
+        self.assertAlmostEqual(buckets[0]["remaining_pct"], 65.0, places=1)
+        self.assertEqual(buckets[0]["resets_in_sec"], 7200)
+        # Unused epoch sentinel -> inactive window
+        self.assertTrue(buckets[1]["inactive"])
+        self.assertEqual(buckets[1]["resets_in_sec"], 0)
+        self.assertEqual(buckets[2]["label"], "Claude & GPT (5h)")
+        self.assertAlmostEqual(buckets[2]["used_pct"], 75.0, places=1)
+
+        # 3. Missing agy binary yields honest unavailable status (zero fake caps)
+        missing = fetch_antigravity_limits(agy_path=str(self.home / "no-such-agy"), now=now, home=self.home)
+        self.assertEqual(missing["status"], "unavailable")
+        self.assertEqual(missing["buckets"], [])
+
+        # 4. Codex rollout JSONL rate_limits (active primary + expired secondary)
+        codex_dir = self.home / ".codex" / "sessions" / "2026" / "12" / "22"
+        codex_dir.mkdir(parents=True)
+        rollout = codex_dir / "rollout-test.jsonl"
+        rollout.write_text(
+            json.dumps({
+                "timestamp": now - 60,
+                "payload": {
+                    "type": "token_count",
+                    "rate_limits": {
+                        "plan_type": "plus",
+                        "primary": {
+                            "used_percent": 42.5,
+                            "window_minutes": 300,
+                            "resets_at": int(now + 5400),
+                        },
+                        "secondary": {
+                            "used_percent": 88.0,
+                            "window_minutes": 10080,
+                            "resets_at": int(now - 10),
+                        },
+                    },
+                },
+            }) + "\n",
+            encoding="utf-8",
+        )
+        codex_res = fetch_codex_limits(home=self.home, now=now)
+        self.assertEqual(codex_res["status"], "ok")
+        self.assertEqual(codex_res["plan_type"], "plus")
+        self.assertEqual(len(codex_res["buckets"]), 2)
+        self.assertEqual(codex_res["buckets"][0]["label"], "Codex (5h)")
+        self.assertAlmostEqual(codex_res["buckets"][0]["used_pct"], 42.5, places=1)
+        self.assertEqual(codex_res["buckets"][0]["resets_in_sec"], 5400)
+        # Expired secondary window resets to 0% used / 100% remaining
+        self.assertTrue(codex_res["buckets"][1]["expired"])
+        self.assertEqual(codex_res["buckets"][1]["used_pct"], 0.0)
+        self.assertEqual(codex_res["buckets"][1]["remaining_pct"], 100.0)
+
+        # 5. Summary includes live limits and updates status_level from real used_pct
+        summary = self.db.get_summary("today", load_config(), now=now, live_limits={"providers": {"codex": codex_res}, "buckets": codex_res["buckets"]})
+        self.assertEqual(summary["limits"]["buckets"][0]["label"], "Codex (5h)")
+        self.assertEqual(summary["quotas"], [])
+
+    def test_legacy_quota_migration_and_installed_only_limits(self) -> None:
+        from tokengoblin.config import get_config_path, load_config, save_config
+        from tokengoblin.limits import LimitsService, _compute_pace
+
+        # 1. Legacy hardcoded dummy caps are stripped while genuinely custom caps stay
+        cfg_path = get_config_path()
+        cfg_path.parent.mkdir(parents=True, exist_ok=True)
+        cfg_path.write_text(
+            json.dumps({
+                "quotas": [
+                    {"id": "claude_5h", "label": "Claude 5h", "token_limit": 250000},
+                    {"id": "gemini_daily", "label": "Gemini Daily", "token_limit": 500000},
+                    {"id": "codex_3h", "label": "Codex 3h", "token_limit": 150000},
+                    {"id": "my_custom_cap", "label": "Team Cap", "token_limit": 900000, "window_hours": 12},
+                ]
+            }),
+            encoding="utf-8",
+        )
+        loaded = load_config()
+        self.assertEqual([q["id"] for q in loaded["quotas"]], ["my_custom_cap"])
+        saved = save_config(loaded)
+        self.assertEqual([q["id"] for q in saved["quotas"]], ["my_custom_cap"])
+
+        # 2. LimitsService omits uninstalled providers completely
+        empty_home = self.home / "clean_home"
+        empty_home.mkdir()
+        svc = LimitsService(home=empty_home)
+        snap = svc.get_snapshot(
+            {"limits": {"agy_enabled": True, "agy_path": str(empty_home / "no-agy"), "codex_enabled": True}},
+            force=True,
+            now=1_800_000_000.0,
+        )
+        self.assertEqual(snap["buckets"], [])
+        self.assertNotIn("codex", snap["installed_providers"]) if "codex" not in snap["providers"] else None
+
+        # Only Codex appears once ~/.codex exists (no Antigravity ghost row)
+        codex_dir = empty_home / ".codex"
+        codex_dir.mkdir()
+        snap_codex = svc.get_snapshot(
+            {"limits": {"agy_enabled": True, "agy_path": str(empty_home / "no-agy"), "codex_enabled": True}},
+            force=True,
+            now=1_800_000_000.0,
+        )
+        self.assertIn("codex", snap_codex["providers"])
+        self.assertTrue(snap_codex["providers"]["codex"]["installed"])
+        self.assertNotIn("antigravity", snap_codex["providers"])
+
+        # 3. Pace indicators are strictly derived from real usage & remaining window time
+        self.assertEqual(_compute_pace(20.0, 9000, "5h", False, False), "pace ok")
+        self.assertEqual(_compute_pace(82.0, 3600, "5h", False, False), "near limit")
+        self.assertEqual(_compute_pace(100.0, 3600, "5h", False, False), "limit reached")
+        self.assertEqual(_compute_pace(60.0, 17000, "5h", False, False), "fast burn")
+        self.assertEqual(_compute_pace(0.0, 0, "Weekly", True, False), "")
+
+    def test_subscription_budget_modes_and_alerts(self) -> None:
+        from unittest.mock import patch
+        from tokengoblin.collector import Collector
+        from tokengoblin.config import compute_effective_budget, save_config
+
+        now = 1_800_000_000.0
+        # Seed heavy spend today so budget thresholds would trip if enabled
+        self.db.insert_events([{
+            "dedup_key": "sub-mode-test-1",
+            "ts": now - 60,
+            "agent": "antigravity",
+            "model": "claude-opus-4",
+            "billing_type": "subscription",
+            "input_tokens": 500_000,
+            "output_tokens": 200_000,
+            "cost_usd": 22.50,
+        }])
+        fake_limits = {
+            "updated_at": now,
+            "installed_providers": ["antigravity"],
+            "providers": {"antigravity": {"status": "ok", "installed": True}},
+            "buckets": [{
+                "id": "agy:gemini-5h",
+                "label": "Gemini (5h)",
+                "source": "agy",
+                "used_pct": 86.0,
+                "remaining_pct": 14.0,
+                "resets_in_sec": 3600,
+                "inactive": False,
+                "expired": False,
+            }],
+        }
+
+        # 1. Hybrid + selected subscriptions derives monthly & daily budget automatically
+        cfg_hybrid = save_config({
+            "billing_mode": "hybrid",
+            "subscription": {"plans": ["google_ai_pro", "chatgpt_plus"], "custom_monthly_usd": 10.0},
+            "budgets": {"enabled": True, "auto_from_subscription": True, "warn_pct": 80, "critical_pct": 100},
+        })
+        eff = compute_effective_budget(cfg_hybrid)
+        self.assertTrue(eff["budget_active"])
+        self.assertTrue(eff["limits_active"])
+        self.assertEqual(eff["source"], "subscription")
+        self.assertAlmostEqual(eff["monthly_usd"], 49.99, places=2)
+        self.assertAlmostEqual(eff["daily_usd"], round(49.99 / 30.0, 2), places=2)
+
+        # 2. Subscription-only mode disables dollar budget; indicator & alerts track live limits only
+        cfg_sub = save_config({
+            "billing_mode": "subscription",
+            "subscription": {"plans": ["google_ai_pro"], "custom_monthly_usd": 0.0},
+            "budgets": {"enabled": True, "warn_pct": 80, "critical_pct": 100, "alerts_enabled": True, "limit_alerts_enabled": True},
+        })
+        s_sub = self.db.get_summary("today", cfg_sub, now=now, live_limits=fake_limits)
+        self.assertFalse(s_sub["budgets"]["enabled"])
+        self.assertEqual(s_sub["budgets"]["source"], "disabled")
+        self.assertEqual(s_sub["status_level"], "warning")
+        self.assertEqual(s_sub["pressure_source"], "limit")
+        self.assertEqual(s_sub["highest_limit"]["label"], "Gemini (5h)")
+        self.assertAlmostEqual(s_sub["highest_limit"]["remaining_pct"], 14.0, places=1)
+
+        collector = Collector(self.db, home=self.home)
+        with patch.object(collector.limits, "get_snapshot", return_value=fake_limits):
+            collector.evaluate_alerts(cfg_sub, now=now)
+        kinds_sub = {a["kind"] for a in self.db.get_unacked_alerts()}
+        self.assertIn("limit", kinds_sub)
+        self.assertNotIn("daily_budget", kinds_sub)
+
+        # 3. API-only mode tracks budget only; ignores live limit warnings
+        self.db.ack_alerts()
+        cfg_api = save_config({
+            "billing_mode": "api",
+            "subscription": {"plans": [], "custom_monthly_usd": 0.0},
+            "budgets": {"enabled": True, "auto_from_subscription": False, "daily_usd": 10.0, "monthly_usd": 200.0, "warn_pct": 80, "critical_pct": 100},
+        })
+        s_api = self.db.get_summary("today", cfg_api, now=now, live_limits=fake_limits)
+        self.assertTrue(s_api["budgets"]["enabled"])
+        self.assertFalse(s_api["limits_enabled"])
+        self.assertEqual(s_api["pressure_source"], "budget")
+        self.assertEqual(s_api["status_level"], "critical")
+
+        with patch.object(collector.limits, "get_snapshot", return_value=fake_limits):
+            collector.evaluate_alerts(cfg_api, now=now)
+        kinds_api = {a["kind"] for a in self.db.get_unacked_alerts()}
+        self.assertIn("daily_budget", kinds_api)
+        self.assertNotIn("limit", kinds_api)
+
 
 if __name__ == "__main__":
     unittest.main()

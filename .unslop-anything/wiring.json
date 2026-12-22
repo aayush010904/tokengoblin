@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "targets": [
+    "daemon/tokengoblin/web",
+    "gnome-extension/tokengoblin@local"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "daemon/tokengoblin/web/app.js",
+      "file": "daemon/tokengoblin/web/app.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "daemon/tokengoblin/web/index.html",
+      "file": "daemon/tokengoblin/web/index.html",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/logo.svg",
+      "line": 7,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "handler",
+      "value": "onerror this.src",
+      "line": 282,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "daemon-pill",
+      "line": 287,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "daemon-dot",
+      "line": 287,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "daemon-status-text",
+      "line": 287,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "range-seg",
+      "line": 291,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "currency-seg",
+      "line": 298,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-scan",
+      "line": 303,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-export",
+      "line": 304,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-customize",
+      "line": 305,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "style-pills",
+      "line": 311,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "top-accents",
+      "line": 318,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-calls",
+      "line": 333,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-tokens",
+      "line": 335,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-tokens-sub",
+      "line": 336,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "billing-mode-label",
+      "line": 342,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-cost",
+      "line": 344,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-cost-sub",
+      "line": 345,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-cache",
+      "line": 353,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-saved",
+      "line": 354,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-burn",
+      "line": 362,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "kpi-burn-sub",
+      "line": 363,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "chart-hover",
+      "line": 372,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "timeline-svg",
+      "line": 375,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "donut-svg",
+      "line": 376,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "card-quotas",
+      "line": 387,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "quotas-list",
+      "line": 392,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "slice-seg",
+      "line": 400,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "slice-count",
+      "line": 405,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "slice-col-name",
+      "line": 411,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "slice-tbody",
+      "line": 419,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "card-heatmap",
+      "line": 425,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "heatmap-grid",
+      "line": 430,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "card-sessions",
+      "line": 433,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "sessions-list",
+      "line": 438,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "watchers-list",
+      "line": 450,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "btn-proxy-toggle",
+      "line": 456,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "otlp-snippet",
+      "line": 461,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "id",
+      "value": "plugins-snippet",
+      "line": 465,
+      "file": "daemon/tokengoblin/web/index.html"
+    },
+    {
+      "kind": "file",
+      "value": "gnome-extension/tokengoblin@local/extension.js",
+      "file": "gnome-extension/tokengoblin@local/extension.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "gnome-extension/tokengoblin@local/prefs.js",
+      "file": "gnome-extension/tokengoblin@local/prefs.js",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "gnome-extension/tokengoblin@local/schemas/org.gnome.shell.extensions.tokengoblin.gschema.xml",
+      "file": "gnome-extension/tokengoblin@local/schemas/org.gnome.shell.extensions.tokengoblin.gschema.xml",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "gnome-extension/tokengoblin@local/stylesheet.css",
+      "file": "gnome-extension/tokengoblin@local/stylesheet.css",
+      "line": 1
+    }
+  ]
+}

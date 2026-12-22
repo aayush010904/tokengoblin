@@ -1,11 +1,7 @@
 /*
  * TokenGoblin GNOME Shell Stylesheet (GNOME 45–51)
- * 100% compatible with Blur My Shell, Open Bar, Dash to Panel, Tiling Shell.
- *
- * Crisp readability guarantee:
- * - Mounted in PopupMenuSection (never insensitive PopupBaseMenuItem!)
- * - Explicit high-contrast text colors for dark, high-contrast, and light themes
- * - 4 selectable UI style presets + 6 accent palettes + 4 font scales
+ * Native Adwaita / Quick Settings styling.
+ * Compatible with Blur My Shell, Open Bar, Dash to Panel, Tiling Shell.
  */
 
 /* ========================================================================= */
@@ -13,7 +9,7 @@
 /* ========================================================================= */
 .tg-panel-box {
   spacing: 6px;
-  padding: 0 5px;
+  padding: 0 4px;
 }
 
 .tg-panel-pill-native {
@@ -23,467 +19,485 @@
 }
 
 .tg-panel-pill-glass {
-  background-color: rgba(255, 255, 255, 0.11);
-  border: 1px solid rgba(255, 255, 255, 0.20);
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 99px;
   padding: 2px 10px;
   margin: 2px 0;
 }
 
 .tg-panel-pill-tinted {
-  background-color: rgba(46, 194, 126, 0.24);
-  border: 1px solid rgba(87, 227, 137, 0.55);
+  background-color: rgba(53, 132, 228, 0.24);
+  border: 1px solid rgba(53, 132, 228, 0.55);
   border-radius: 99px;
   padding: 2px 10px;
   margin: 2px 0;
 }
 
 .tg-panel-label {
-  font-size: 0.94em;
-  font-weight: 700;
+  font-size: 0.92em;
+  font-weight: 600;
   font-feature-settings: "tnum";
 }
 
-.tg-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 99px;
-  background-color: #33d17a;
+.tg-panel-limits-box {
+  spacing: 4px;
 }
-.tg-dot-warn { background-color: #f6d32d; }
-.tg-dot-crit { background-color: #ff4d4f; }
-.tg-dot-idle { background-color: rgba(180, 190, 205, 0.55); }
+
+.tg-panel-sep {
+  font-size: 0.85em;
+  opacity: 0.55;
+  padding: 0 2px;
+}
+
+/* Status indicator (always paired with accessible text/state) */
+.tg-status-dot {
+  /* unslop-anything-ignore status-dot */
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+}
+.tg-status-ok   { background-color: #2ec27e; }
+.tg-status-warn { background-color: #e5a50a; }
+.tg-status-crit { background-color: #e01b24; }
+.tg-status-idle { background-color: rgba(180, 180, 185, 0.55); }
 
 /* ========================================================================= */
-/* 2. Popover Root, Font Scales & Spacing Helpers                            */
+/* 2. Popover Root, Font Scales & Spacing                                    */
 /* ========================================================================= */
 .tg-popover {
-  padding: 13px 15px;
-  spacing: 10px;
-  font-size: 10.5pt;
+  padding: 14px 16px;
+  spacing: 9px;
+  font-size: 10pt;
 }
 
 .tg-popover-compact {
-  padding: 9px 11px;
-  spacing: 7px;
+  padding: 10px 12px;
+  spacing: 6px;
 }
 
-.tg-font-sm     { font-size: 9.5pt; }
-.tg-font-normal { font-size: 10.5pt; }
-.tg-font-lg     { font-size: 11.8pt; }
-.tg-font-xl     { font-size: 13pt; }
+.tg-font-sm     { font-size: 9pt; }
+.tg-font-normal { font-size: 10pt; }
+.tg-font-lg     { font-size: 11pt; }
+.tg-font-xl     { font-size: 12pt; }
 
-.tg-header    { spacing: 8px; }
-.tg-title-box { spacing: 7px; }
-.tg-bento-row { spacing: 8px; }
-.tg-chips-row { spacing: 6px; }
-.tg-gap-xs    { spacing: 3px; }
-.tg-gap-sm    { spacing: 5px; }
-.tg-gap-md    { spacing: 7px; }
-.tg-gap-lg    { spacing: 10px; }
+.tg-header       { spacing: 8px; padding-bottom: 6px; }
+.tg-section-head { spacing: 8px; padding: 4px 2px 0 2px; }
+.tg-title-box    { spacing: 7px; }
+.tg-row-head     { spacing: 8px; }
+.tg-gap-xs       { spacing: 4px; }
+.tg-gap-sm       { spacing: 6px; }
+.tg-gap-md       { spacing: 8px; }
+
+.tg-live-pill {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #2ec27e;
+  background-color: rgba(46, 194, 126, 0.16);
+  border: 1px solid rgba(46, 194, 126, 0.34);
+  border-radius: 99px;
+  padding: 2px 8px;
+}
+.tg-live-pill-off {
+  color: #ff7b72;
+  background-color: rgba(224, 27, 36, 0.16);
+  border-color: rgba(224, 27, 36, 0.38);
+}
+
+.tg-mini-badge {
+  font-size: 0.72em;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  background-color: rgba(255, 255, 255, 0.10);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+.tg-contrast-light-crisp .tg-mini-badge {
+  color: rgba(0, 0, 0, 0.72);
+  background-color: rgba(0, 0, 0, 0.08);
+}
+
+.tg-heading-meta {
+  font-size: 0.80em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.56);
+}
+.tg-contrast-light-crisp .tg-heading-meta {
+  color: rgba(0, 0, 0, 0.52);
+}
+
+.tg-sub-warn { color: #f5c211; }
+.tg-sub-crit { color: #ff7b72; }
+
+.tg-legend-row {
+  spacing: 10px;
+  padding-top: 3px;
+}
+.tg-legend-item {
+  spacing: 4px;
+}
+.tg-legend-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+}
+.tg-legend-label {
+  font-size: 0.78em;
+  color: rgba(255, 255, 255, 0.72);
+}
+.tg-contrast-light-crisp .tg-legend-label {
+  color: rgba(0, 0, 0, 0.66);
+}
 
 /* ========================================================================= */
-/* 3. Text Contrast Modes (Fixes washed-out / unreadable labels!)            */
+/* 3. Contrast Modes (Adwaita Dark / High Contrast / Adwaita Light)          */
 /* ========================================================================= */
 .tg-contrast-dark-crisp {
-  color: #f4f6fa;
+  color: #f6f5f4;
 }
 .tg-contrast-dark-crisp .tg-title,
-.tg-contrast-dark-crisp .tg-hero-tokens,
-.tg-contrast-dark-crisp .tg-hero-cost,
-.tg-contrast-dark-crisp .tg-tile-val,
-.tg-contrast-dark-crisp .tg-agent-name,
-.tg-contrast-dark-crisp .tg-agent-meta,
-.tg-contrast-dark-crisp .tg-bar-title {
+.tg-contrast-dark-crisp .tg-row-title,
+.tg-contrast-dark-crisp .tg-row-value,
+.tg-contrast-dark-crisp .tg-hero-val {
   color: #ffffff;
 }
-.tg-contrast-dark-crisp .tg-muted,
-.tg-contrast-dark-crisp .tg-tile-lbl,
-.tg-contrast-dark-crisp .tg-section-lbl {
-  color: #c7d0df;
+.tg-contrast-dark-crisp .tg-hero-cost {
+  color: #2ec27e;
+}
+.tg-contrast-dark-crisp .tg-heading {
+  color: rgba(255, 255, 255, 0.72);
+}
+.tg-contrast-dark-crisp .tg-row-sub {
+  color: rgba(255, 255, 255, 0.68);
 }
 
 .tg-contrast-high-contrast {
   color: #ffffff;
 }
 .tg-contrast-high-contrast .tg-title,
-.tg-contrast-high-contrast .tg-hero-tokens,
+.tg-contrast-high-contrast .tg-row-title,
+.tg-contrast-high-contrast .tg-row-value,
+.tg-contrast-high-contrast .tg-hero-val,
 .tg-contrast-high-contrast .tg-hero-cost,
-.tg-contrast-high-contrast .tg-tile-val,
-.tg-contrast-high-contrast .tg-agent-name,
-.tg-contrast-high-contrast .tg-agent-meta,
-.tg-contrast-high-contrast .tg-bar-title {
+.tg-contrast-high-contrast .tg-heading {
   color: #ffffff;
-  font-weight: 800;
+  font-weight: 700;
 }
-.tg-contrast-high-contrast .tg-muted,
-.tg-contrast-high-contrast .tg-tile-lbl,
-.tg-contrast-high-contrast .tg-section-lbl {
-  color: #e6edf8;
+.tg-contrast-high-contrast .tg-row-sub {
+  color: rgba(255, 255, 255, 0.90);
 }
-.tg-contrast-high-contrast .tg-card,
-.tg-contrast-high-contrast .tg-tile {
-  border-width: 1.5px;
-  border-color: rgba(255, 255, 255, 0.36);
+.tg-contrast-high-contrast .tg-group {
+  border-color: rgba(255, 255, 255, 0.42);
 }
 
 .tg-contrast-light-crisp {
-  color: #16181f;
+  color: #241f31;
 }
 .tg-contrast-light-crisp .tg-title,
-.tg-contrast-light-crisp .tg-hero-tokens,
-.tg-contrast-light-crisp .tg-hero-cost,
-.tg-contrast-light-crisp .tg-tile-val,
-.tg-contrast-light-crisp .tg-agent-name,
-.tg-contrast-light-crisp .tg-agent-meta,
-.tg-contrast-light-crisp .tg-bar-title {
-  color: #0f1218;
+.tg-contrast-light-crisp .tg-row-title,
+.tg-contrast-light-crisp .tg-row-value,
+.tg-contrast-light-crisp .tg-hero-val,
+.tg-contrast-light-crisp .tg-hero-cost {
+  color: #1c1c1e;
 }
-.tg-contrast-light-crisp .tg-muted,
-.tg-contrast-light-crisp .tg-tile-lbl,
-.tg-contrast-light-crisp .tg-section-lbl {
-  color: #464e5e;
+.tg-contrast-light-crisp .tg-heading {
+  color: rgba(0, 0, 0, 0.65);
 }
-.tg-contrast-light-crisp .tg-range-btn,
+.tg-contrast-light-crisp .tg-row-sub {
+  color: rgba(0, 0, 0, 0.62);
+}
+.tg-contrast-light-crisp .tg-seg-btn,
 .tg-contrast-light-crisp .tg-btn-secondary,
 .tg-contrast-light-crisp .tg-icon-btn {
-  color: #1b202b;
+  color: #1c1c1e;
 }
 
 /* ========================================================================= */
-/* 4. Surface Modes (Blur My Shell compatibility layer)                      */
+/* 4. Boxed-List Surfaces (Adwaita Solid default + optional Blur My Shell)   */
 /* ========================================================================= */
-.tg-surface-blur-native .tg-card {
-  background-color: rgba(22, 26, 34, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 13px;
-  padding: 10px 12px;
-}
-.tg-surface-blur-native .tg-tile {
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 11px;
-  padding: 9px 11px;
+.tg-group {
+  background-color: #26262e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  spacing: 0;
 }
 
-.tg-surface-frosted .tg-card {
-  background-color: rgba(24, 27, 36, 0.68);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 13px;
-  padding: 10px 12px;
+.tg-list-row {
+  padding: 10px 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
-.tg-surface-frosted .tg-tile {
-  background-color: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 11px;
-  padding: 9px 11px;
+.tg-list-row:last-child {
+  border-bottom-width: 0;
 }
 
-.tg-surface-solid .tg-card {
-  background-color: rgba(30, 33, 42, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 13px;
-  padding: 10px 12px;
+.tg-surface-solid .tg-group {
+  background-color: #26262e;
+  border-color: rgba(255, 255, 255, 0.09);
 }
-.tg-surface-solid .tg-tile {
-  background-color: rgba(42, 46, 58, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 11px;
-  padding: 9px 11px;
+.tg-surface-frosted .tg-group {
+  background-color: rgba(38, 38, 42, 0.72);
+  border-color: rgba(255, 255, 255, 0.14);
 }
-
-.tg-contrast-light-crisp.tg-surface-blur-native .tg-card,
-.tg-contrast-light-crisp.tg-surface-frosted .tg-card {
-  background-color: rgba(255, 255, 255, 0.68);
-  border-color: rgba(20, 25, 35, 0.14);
-}
-.tg-contrast-light-crisp.tg-surface-solid .tg-card {
-  background-color: rgba(255, 255, 255, 0.96);
-  border-color: rgba(20, 25, 35, 0.16);
-}
-.tg-contrast-light-crisp .tg-tile {
-  background-color: rgba(240, 243, 249, 0.85);
-  border-color: rgba(20, 25, 35, 0.12);
-}
-
-/* ========================================================================= */
-/* 5. Four Distinct UI Style Presets                                         */
-/* ========================================================================= */
-
-/* Preset A: Adwaita Glass (luminous modern GNOME 51 glass) */
-.tg-style-adwaita-glass .tg-hero-card {
-  background-gradient-direction: vertical;
-  background-gradient-start: rgba(53, 132, 228, 0.20);
-  background-gradient-end: rgba(22, 26, 34, 0.48);
-  border-color: rgba(120, 175, 255, 0.34);
-}
-
-/* Preset B: Goblin Neon (vibrant emerald/cyan cyber HUD) */
-.tg-style-goblin-neon .tg-card {
-  background-color: rgba(12, 18, 22, 0.78);
-  border: 1px solid rgba(46, 194, 126, 0.42);
-  box-shadow: 0 0 12px rgba(46, 194, 126, 0.14);
-}
-.tg-style-goblin-neon .tg-hero-card {
-  background-gradient-direction: vertical;
-  background-gradient-start: rgba(46, 194, 126, 0.24);
-  background-gradient-end: rgba(10, 20, 24, 0.84);
-  border-color: rgba(87, 227, 137, 0.62);
-}
-.tg-style-goblin-neon .tg-tile {
-  background-color: rgba(20, 32, 36, 0.82);
-  border-color: rgba(56, 217, 169, 0.35);
-}
-
-/* Preset C: Nordic Slate (calm indigo-slate + frost accents) */
-.tg-style-nordic-slate .tg-card {
-  background-color: rgba(36, 42, 58, 0.76);
-  border: 1px solid rgba(136, 192, 208, 0.28);
-}
-.tg-style-nordic-slate .tg-hero-card {
-  background-gradient-direction: vertical;
-  background-gradient-start: rgba(94, 129, 172, 0.34);
-  background-gradient-end: rgba(46, 52, 64, 0.82);
-  border-color: rgba(136, 192, 208, 0.48);
-}
-.tg-style-nordic-slate .tg-tile {
-  background-color: rgba(59, 66, 82, 0.72);
-  border-color: rgba(136, 192, 208, 0.24);
-}
-
-/* Preset D: Minimal Mono (sharp architectural high-contrast) */
-.tg-style-minimal-mono .tg-card {
-  background-color: rgba(18, 18, 20, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
-}
-.tg-style-minimal-mono .tg-tile {
+.tg-surface-blur-native .tg-group {
   background-color: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 6px;
+  border-color: rgba(255, 255, 255, 0.12);
 }
-.tg-style-minimal-mono .tg-hero-card {
-  border-left-width: 3px;
-  border-left-color: #2ec27e;
+
+.tg-contrast-light-crisp.tg-surface-solid .tg-group {
+  background-color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.tg-contrast-light-crisp.tg-surface-frosted .tg-group {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.tg-contrast-light-crisp.tg-surface-blur-native .tg-group {
+  background-color: rgba(255, 255, 255, 0.62);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+.tg-contrast-light-crisp .tg-list-row {
+  border-bottom-color: rgba(0, 0, 0, 0.08);
+}
+
+/* Optional Style Variations (subtle, native-first) */
+.tg-style-slate .tg-group {
+  background-color: rgba(46, 52, 64, 0.88);
+  border-color: rgba(136, 192, 208, 0.20);
+}
+.tg-style-mono .tg-group {
+  border-radius: 6px;
+  border-color: rgba(255, 255, 255, 0.20);
+}
+.tg-style-frosted .tg-group {
+  background-color: rgba(40, 42, 48, 0.68);
 }
 
 /* ========================================================================= */
-/* 6. Typography, Badges, Chips & Controls                                   */
+/* 5. Typography                                                             */
 /* ========================================================================= */
 .tg-title {
+  font-size: 1.06em;
+  font-weight: 700;
+}
+
+.tg-heading {
+  font-size: 0.88em;
+  font-weight: 700;
+  padding: 4px 2px 0 2px;
+}
+
+.tg-row-title {
+  font-size: 0.94em;
+  font-weight: 600;
+}
+
+.tg-row-value {
+  font-size: 0.92em;
+  font-weight: 600;
+}
+
+.tg-row-sub {
+  font-size: 0.83em;
+}
+
+.tg-hero-val {
+  font-size: 1.38em;
+  font-weight: 700;
+}
+
+.tg-hero-cost {
   font-size: 1.12em;
-  font-weight: 800;
-  letter-spacing: 0.01em;
+  font-weight: 600;
 }
 
-.tg-section-lbl {
-  font-size: 0.82em;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.tg-badge {
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 99px;
-  padding: 2px 9px;
-  font-size: 0.82em;
-  font-weight: 700;
-  color: #ffffff;
+.tg-num {
   font-feature-settings: "tnum";
 }
 
-.tg-badge-good {
-  background-color: rgba(46, 194, 126, 0.24);
-  border: 1px solid rgba(87, 227, 137, 0.50);
-  color: #8ff0a4;
-  border-radius: 99px;
-  padding: 2px 8px;
-  font-size: 0.80em;
-  font-weight: 700;
-}
-
-.tg-range-box {
-  background-color: rgba(0, 0, 0, 0.26);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 9px;
+/* ========================================================================= */
+/* 6. Controls (Linked Segmented Buttons, Icon Button, Footer Buttons)       */
+/* ========================================================================= */
+.tg-linked {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
   padding: 2px;
   spacing: 2px;
 }
-
-.tg-range-btn {
-  padding: 4px 9px;
-  border-radius: 7px;
-  font-size: 0.84em;
-  font-weight: 700;
-  color: #dce3ef;
+.tg-contrast-light-crisp .tg-linked {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.10);
 }
-.tg-range-btn:hover {
-  background-color: rgba(255, 255, 255, 0.14);
+
+.tg-seg-btn {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 0.85em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.80);
+}
+.tg-seg-btn:hover {
+  background-color: rgba(255, 255, 255, 0.10);
   color: #ffffff;
 }
-.tg-range-btn-active {
-  background-color: #2ec27e;
-  color: #06180f;
+.tg-seg-btn:focus {
+  box-shadow: inset 0 0 0 2px #3584e4;
+}
+.tg-seg-btn:active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.tg-seg-btn-active {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.tg-contrast-light-crisp .tg-seg-btn-active {
+  background-color: #ffffff;
+  color: #1c1c1e;
 }
 
 .tg-icon-btn {
-  padding: 4px 8px;
+  padding: 5px 6px;
   border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.10);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
   color: #ffffff;
-  font-size: 0.9em;
-  font-weight: 700;
 }
 .tg-icon-btn:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+.tg-icon-btn:focus {
+  box-shadow: inset 0 0 0 2px #3584e4;
+}
+.tg-icon-btn:active {
   background-color: rgba(255, 255, 255, 0.22);
 }
 
-/* Bento metric tiles */
-.tg-tile-lbl {
-  font-size: 0.80em;
-  font-weight: 600;
-}
-.tg-tile-val {
-  font-size: 1.48em;
-  font-weight: 800;
-  font-feature-settings: "tnum";
-}
-.tg-hero-tokens {
-  font-size: 1.55em;
-  font-weight: 800;
-  font-feature-settings: "tnum";
-}
-.tg-hero-cost {
-  font-size: 1.32em;
-  font-weight: 800;
-  font-feature-settings: "tnum";
-}
-.tg-muted {
-  font-size: 0.84em;
-}
-.tg-mono {
-  font-feature-settings: "tnum";
-}
-
-/* Token split bar + colored pill chips */
-.tg-split-track {
-  height: 9px;
-  border-radius: 99px;
-  background-color: rgba(255, 255, 255, 0.12);
-  spacing: 2px;
-}
-.tg-seg-in    { background-color: #4dabf7; border-radius: 4px; }
-.tg-seg-out   { background-color: #33d17a; border-radius: 4px; }
-.tg-seg-cr    { background-color: #20c997; border-radius: 4px; }
-.tg-seg-cw    { background-color: #fcc419; border-radius: 4px; }
-.tg-seg-think { background-color: #cc5de8; border-radius: 4px; }
-
-.tg-chip {
-  padding: 2px 7px;
-  border-radius: 6px;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 0.80em;
-  font-weight: 700;
-  font-feature-settings: "tnum";
-}
-.tg-chip-in    { color: #74c0fc; border-color: rgba(77, 171, 247, 0.35); }
-.tg-chip-out   { color: #8ce99a; border-color: rgba(51, 209, 122, 0.35); }
-.tg-chip-cache { color: #63e6be; border-color: rgba(32, 201, 151, 0.35); }
-.tg-chip-think { color: #e599f7; border-color: rgba(204, 93, 232, 0.35); }
-
-/* Agent rows + mini share bar */
-.tg-agent-row {
-  padding: 5px 6px;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.05);
-  spacing: 8px;
-}
-.tg-agent-name {
-  font-weight: 700;
-  font-size: 0.92em;
-}
-.tg-agent-meta {
-  font-size: 0.88em;
-  font-weight: 600;
-  font-feature-settings: "tnum";
-}
-
-/* Progress bars */
-.tg-bar-title {
-  font-weight: 700;
-  font-size: 0.88em;
-}
-.tg-prog-track {
-  height: 7px;
+/* Progress / Level Bars */
+.tg-level-track {
+  height: 6px;
   border-radius: 99px;
   background-color: rgba(255, 255, 255, 0.14);
 }
-.tg-prog-fill {
-  height: 7px;
-  border-radius: 99px;
-  background-color: #33d17a;
+.tg-contrast-light-crisp .tg-level-track {
+  background-color: rgba(0, 0, 0, 0.12);
 }
-.tg-prog-warn { background-color: #f6d32d; }
-.tg-prog-crit { background-color: #ff4d4f; }
+.tg-level-fill {
+  height: 6px;
+  border-radius: 99px;
+  background-color: #3584e4;
+}
+.tg-level-ok   { background-color: #2ec27e; }
+.tg-level-warn { background-color: #e5a50a; }
+.tg-level-crit { background-color: #e01b24; }
 
-/* Footer action buttons */
+/* Token mix split bar */
+.tg-split-track {
+  height: 6px;
+  border-radius: 99px;
+  background-color: rgba(255, 255, 255, 0.10);
+  spacing: 2px;
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+.tg-seg-in    { background-color: #3584e4; border-radius: 2px; }
+.tg-seg-out   { background-color: #2ec27e; border-radius: 2px; }
+.tg-seg-cr    { background-color: #2190a4; border-radius: 2px; }
+.tg-seg-cw    { background-color: #e5a50a; border-radius: 2px; }
+.tg-seg-think { background-color: #9141ac; border-radius: 2px; }
+
+/* Footer Action Buttons */
 .tg-footer {
   spacing: 8px;
-  padding-top: 2px;
+  padding-top: 4px;
 }
 .tg-btn-primary {
-  background-color: #2ec27e;
-  color: #06180f;
-  font-weight: 800;
-  font-size: 0.92em;
-  border-radius: 10px;
-  padding: 8px 14px;
-}
-.tg-btn-primary:hover {
-  background-color: #57e389;
-}
-.tg-btn-secondary {
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: #3584e4;
   color: #ffffff;
   font-weight: 700;
   font-size: 0.90em;
-  border-radius: 10px;
-  padding: 8px 13px;
+  border-radius: 8px;
+  padding: 7px 12px;
+}
+.tg-btn-primary:hover {
+  background-color: #4b94eb;
+}
+.tg-btn-primary:focus {
+  box-shadow: inset 0 0 0 2px #ffffff;
+}
+.tg-btn-primary:active {
+  background-color: #2669b8;
+}
+.tg-btn-secondary {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.90em;
+  border-radius: 8px;
+  padding: 7px 12px;
 }
 .tg-btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+.tg-btn-secondary:focus {
+  box-shadow: inset 0 0 0 2px #3584e4;
+}
+.tg-btn-secondary:active {
   background-color: rgba(255, 255, 255, 0.22);
+}
+.tg-contrast-light-crisp .tg-btn-secondary {
+  background-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.12);
+  color: #1c1c1e;
 }
 
 /* ========================================================================= */
-/* 7. Six Accent Palettes                                                    */
+/* 7. GNOME 47+ Accent Palette                                               */
 /* ========================================================================= */
-.tg-accent-blue .tg-range-btn-active,
-.tg-accent-blue .tg-btn-primary,
-.tg-accent-blue .tg-prog-fill { background-color: #3584e4; color: #ffffff; }
-.tg-accent-blue .tg-btn-primary:hover { background-color: #62a0ea; }
-.tg-accent-blue.tg-style-minimal-mono .tg-hero-card { border-left-color: #3584e4; }
+.tg-accent-teal .tg-btn-primary,
+.tg-accent-teal .tg-level-fill { background-color: #2190a4; color: #ffffff; }
+.tg-accent-teal .tg-seg-btn:focus,
+.tg-accent-teal .tg-icon-btn:focus,
+.tg-accent-teal .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #2190a4; }
 
-.tg-accent-cyan .tg-range-btn-active,
-.tg-accent-cyan .tg-btn-primary,
-.tg-accent-cyan .tg-prog-fill { background-color: #00b4d8; color: #041b24; }
-.tg-accent-cyan .tg-btn-primary:hover { background-color: #48cae4; }
-.tg-accent-cyan.tg-style-minimal-mono .tg-hero-card { border-left-color: #00b4d8; }
+.tg-accent-green .tg-btn-primary,
+.tg-accent-green .tg-level-fill { background-color: #26a269; color: #ffffff; }
+.tg-accent-green .tg-seg-btn:focus,
+.tg-accent-green .tg-icon-btn:focus,
+.tg-accent-green .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #26a269; }
 
-.tg-accent-amber .tg-range-btn-active,
-.tg-accent-amber .tg-btn-primary,
-.tg-accent-amber .tg-prog-fill { background-color: #f5b700; color: #1d1400; }
-.tg-accent-amber.tg-style-minimal-mono .tg-hero-card { border-left-color: #f5b700; }
+.tg-accent-yellow .tg-btn-primary,
+.tg-accent-yellow .tg-level-fill { background-color: #c88800; color: #ffffff; }
+.tg-accent-yellow .tg-seg-btn:focus,
+.tg-accent-yellow .tg-icon-btn:focus,
+.tg-accent-yellow .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #e5a50a; }
 
-.tg-accent-orchid .tg-range-btn-active,
-.tg-accent-orchid .tg-btn-primary,
-.tg-accent-orchid .tg-prog-fill { background-color: #c061cb; color: #ffffff; }
-.tg-accent-orchid.tg-style-minimal-mono .tg-hero-card { border-left-color: #c061cb; }
+.tg-accent-orange .tg-btn-primary,
+.tg-accent-orange .tg-level-fill { background-color: #e66100; color: #ffffff; }
+.tg-accent-orange .tg-seg-btn:focus,
+.tg-accent-orange .tg-icon-btn:focus,
+.tg-accent-orange .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #e66100; }
 
-.tg-accent-coral .tg-range-btn-active,
-.tg-accent-coral .tg-btn-primary,
-.tg-accent-coral .tg-prog-fill { background-color: #ff7800; color: #ffffff; }
-.tg-accent-coral.tg-style-minimal-mono .tg-hero-card { border-left-color: #ff7800; }
+.tg-accent-red .tg-btn-primary,
+.tg-accent-red .tg-level-fill { background-color: #c01c28; color: #ffffff; }
+.tg-accent-red .tg-seg-btn:focus,
+.tg-accent-red .tg-icon-btn:focus,
+.tg-accent-red .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #e01b24; }
+
+.tg-accent-pink .tg-btn-primary,
+.tg-accent-pink .tg-level-fill { background-color: #d56199; color: #ffffff; }
+.tg-accent-pink .tg-seg-btn:focus,
+.tg-accent-pink .tg-icon-btn:focus,
+.tg-accent-pink .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #d56199; }
+
+.tg-accent-purple .tg-btn-primary,
+.tg-accent-purple .tg-level-fill { background-color: #9141ac; color: #ffffff; }
+.tg-accent-purple .tg-seg-btn:focus,
+.tg-accent-purple .tg-icon-btn:focus,
+.tg-accent-purple .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #9141ac; }
+
+.tg-accent-slate .tg-btn-primary,
+.tg-accent-slate .tg-level-fill { background-color: #5e728a; color: #ffffff; }
+.tg-accent-slate .tg-seg-btn:focus,
+.tg-accent-slate .tg-icon-btn:focus,
+.tg-accent-slate .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #6f8396; }

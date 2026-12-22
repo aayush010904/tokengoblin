@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from .config import get_db_path
+from .config import compute_effective_budget, get_db_path
 from .pricing import compute_cost_and_savings, format_currency
 
 SCHEMA_SQL = """
@@ -421,7 +421,13 @@ class TokenDB:
             })
         return results
 
-    def get_summary(self, range_key: str, cfg: dict[str, Any], now: float | None = None) -> dict[str, Any]:
+    def get_summary(
+        self,
+        range_key: str,
+        cfg: dict[str, Any],
+        now: float | None = None,
+        live_limits: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         now = now if now is not None else time.time()
         since = range_to_since(range_key, now)
         totals = self._totals_since(since)
@@ -431,29 +437,63 @@ class TokenDB:
         active_cutoff = now - 600
         sessions = self.get_active_sessions(now)
         quotas = self.get_quota_status(cfg, now)
+        limits = live_limits or {"updated_at": now, "providers": {}, "buckets": []}
 
         budgets_cfg = cfg.get("budgets", {})
-        daily_cap = max(0.01, float(budgets_cfg.get("daily_usd", 5.0)))
-        monthly_cap = max(0.01, float(budgets_cfg.get("monthly_usd", 100.0)))
-        daily_pct = round((today_totals["cost_usd"] / daily_cap) * 100.0, 1)
-        monthly_pct = round((month_totals["cost_usd"] / monthly_cap) * 100.0, 1)
+        eff = compute_effective_budget(cfg)
+        daily_cap = eff["daily_usd"]
+        monthly_cap = eff["monthly_usd"]
+        daily_pct = round((today_totals["cost_usd"] / daily_cap) * 100.0, 1) if eff["budget_active"] else 0.0
+        monthly_pct = round((month_totals["cost_usd"] / monthly_cap) * 100.0, 1) if eff["budget_active"] else 0.0
 
-        max_quota_pct = max((q["pct"] for q in quotas), default=0.0)
+        active_buckets = limits.get("buckets", []) if eff["limits_active"] else []
+        max_quota_pct = max((q["pct"] for q in quotas), default=0.0) if eff["limits_active"] else 0.0
+        top_bucket = max(active_buckets, key=lambda b: float(b.get("used_pct", 0.0)), default=None)
+        max_limit_pct = float(top_bucket.get("used_pct", 0.0)) if top_bucket else 0.0
+
+        candidates: list[tuple[float, str]] = []
+        if eff["budget_active"]:
+            candidates.append((daily_pct, "budget"))
+        if eff["limits_active"]:
+            if top_bucket is not None:
+                candidates.append((max_limit_pct, "limit"))
+            if quotas:
+                candidates.append((max_quota_pct, "quota"))
+
+        pressure, pressure_source = max(candidates, key=lambda x: x[0], default=(0.0, "none"))
         warn_pct = float(budgets_cfg.get("warn_pct", 80))
         crit_pct = float(budgets_cfg.get("critical_pct", 100))
-        pressure = max(daily_pct, max_quota_pct)
         status_level = "critical" if pressure >= crit_pct else ("warning" if pressure >= warn_pct else "normal")
 
         return {
             "range": range_key,
             "generated_at": now,
+            "billing_mode": eff["billing_mode"],
+            "subscription": {
+                "plans": eff["subscription_plans"],
+                "labels": eff["subscription_labels"],
+                "monthly_usd": eff["subscription_monthly_usd"],
+                "custom_monthly_usd": eff["custom_monthly_usd"],
+            },
             "currency": format_currency(totals["cost_usd"], cfg),
             "status_level": status_level,
+            "pressure_pct": round(pressure, 1),
+            "pressure_source": pressure_source,
+            "highest_limit": {
+                "label": top_bucket.get("label"),
+                "used_pct": round(max_limit_pct, 1),
+                "remaining_pct": round(float(top_bucket.get("remaining_pct", max(0.0, 100.0 - max_limit_pct))), 1),
+                "resets_in_sec": int(top_bucket.get("resets_in_sec", 0) or 0),
+            } if top_bucket else None,
             "totals": totals,
             "today": today_totals,
             "month": month_totals,
             "burn_rate": burn,
             "budgets": {
+                "enabled": eff["budget_active"],
+                "configured_enabled": bool(budgets_cfg.get("enabled", True)),
+                "auto_from_subscription": eff["auto_from_subscription"],
+                "source": eff["source"],
                 "daily_usd": daily_cap,
                 "daily_spent_usd": today_totals["cost_usd"],
                 "daily_pct": daily_pct,
@@ -463,6 +503,8 @@ class TokenDB:
                 "warn_pct": warn_pct,
                 "critical_pct": crit_pct,
             },
+            "limits_enabled": eff["limits_active"],
+            "limits": limits,
             "quotas": quotas,
             "by_agent": self._group_by("agent", since, active_cutoff),
             "by_model": self._group_by("model", since, active_cutoff),
