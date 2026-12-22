@@ -1,11 +1,11 @@
 /**
  * TokenGoblin GNOME Shell Extension (GNOME 45–51 ESM)
  *
- * Native Adwaita / Quick Settings design:
+ * Borderless minimal design:
  * - Mounted in PopupMenuSection (zero non-reactive PopupBaseMenuItem dimming)
  * - Compatible with Blur My Shell, Open Bar, Dash to Panel, Tiling Shell
- * - Shows live Antigravity (Gemini + Claude/GPT via `agy`) & Codex limits first
- * - Boxed-list layout, GNOME Blue (#3584e4) accent, symbolic icons, full keyboard focus
+ * - Pure system sans-serif (tabular numerals), zero borders, zero highlight washes
+ * - Official bare inline SVG logos for every agent and model
  * - Async Soup 3.0 polling (never blocks GNOME Shell compositor)
  */
 
@@ -38,14 +38,15 @@ function createVBox(props = {}) {
 function fmtTokens(n) {
     const val = Number(n || 0);
     if (val >= 1e6) return `${(val / 1e6).toFixed(2)}M`;
-    if (val >= 1e3) return `${(val / 1e3).toFixed(1)}K`;
+    if (val >= 1e3) return `${(val / 1e3).toFixed(val >= 1e4 ? 0 : 1)}K`;
     return `${Math.round(val)}`;
 }
 
-function fmtMoney(usd, cur) {
+function fmtMoney(usd, cur, decimals = null) {
     const sym = (cur && cur.symbol) || '$';
     const rate = Number((cur && cur.rate) || 1.0);
     const v = Number(usd || 0) * rate;
+    if (decimals !== null) return `${sym}${v.toFixed(decimals)}`;
     return `${sym}${v >= 1000 ? v.toFixed(0) : v.toFixed(2)}`;
 }
 
@@ -76,20 +77,9 @@ function normalizeStyle(val) {
 
 function normalizeAccent(val) {
     const map = {
-        blue: 'blue',
-        teal: 'teal',
-        cyan: 'teal',
-        green: 'green',
-        goblin: 'green',
-        yellow: 'yellow',
-        amber: 'yellow',
-        orange: 'orange',
-        coral: 'orange',
-        red: 'red',
-        pink: 'pink',
-        purple: 'purple',
-        orchid: 'purple',
-        slate: 'slate',
+        blue: 'blue', teal: 'teal', cyan: 'teal', green: 'green', goblin: 'green',
+        yellow: 'yellow', amber: 'yellow', orange: 'orange', coral: 'orange',
+        red: 'red', pink: 'pink', purple: 'purple', orchid: 'purple', slate: 'slate',
     };
     return map[val] || 'blue';
 }
@@ -98,6 +88,23 @@ function normalizeLayout(val) {
     if (val === 'compact') return 'compact';
     if (val === 'detailed' || val === 'cockpit') return 'detailed';
     return 'standard';
+}
+
+function niceAgentName(raw) {
+    const map = {
+        'antigravity': 'Google Antigravity',
+        'claude-code': 'Claude Code',
+        'codex-cli': 'OpenAI Codex CLI',
+        'gemini-cli': 'Gemini CLI',
+        'vscode-cline': 'Cline',
+        'vscode-roo': 'Roo Code',
+        'vscode-continue': 'Continue',
+        'vscode-copilot': 'GitHub Copilot',
+        'opencode': 'OpenCode',
+        'aider': 'Aider',
+        'goose': 'Goose',
+    };
+    return map[String(raw || '').toLowerCase()] || String(raw || 'Agent');
 }
 
 const TokenGoblinIndicator = GObject.registerClass(
@@ -112,7 +119,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         this._loading = true;
         this._refreshing = false;
 
-        // --- Panel Button (Blur My Shell safe: transparent outer PanelMenu.Button) ---
+        // --- Borderless Panel Indicator (Blur My Shell safe) ---
         this._pillBox = new St.BoxLayout({
             style_class: 'tg-panel-box',
             y_align: Clutter.ActorAlign.CENTER,
@@ -132,15 +139,16 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-panel-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
+
         this._limitsPillBox = new St.BoxLayout({
             style_class: 'tg-panel-limits-box',
             y_align: Clutter.ActorAlign.CENTER,
             visible: false,
         });
-        this._lim5hIcon = new St.Icon({
-            gicon: this._resolveIcon('5h'),
-            style_class: 'system-status-icon tg-panel-lim-icon',
-            icon_size: 13,
+        this._limAgentIcon = new St.Icon({
+            gicon: this._resolveIcon('claude-sym'),
+            style_class: 'system-status-icon tg-panel-agent-icon',
+            icon_size: 14,
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._lim5hLabel = new St.Label({
@@ -148,26 +156,13 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-panel-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._limSep = new St.Label({
-            text: '·',
-            style_class: 'tg-panel-sep',
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._limWkIcon = new St.Icon({
-            gicon: this._resolveIcon('weekly'),
-            style_class: 'system-status-icon tg-panel-lim-icon',
-            icon_size: 13,
-            y_align: Clutter.ActorAlign.CENTER,
-        });
         this._limWkLabel = new St.Label({
             text: '—',
-            style_class: 'tg-panel-label',
+            style_class: 'tg-panel-label tg-panel-muted',
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._limitsPillBox.add_child(this._lim5hIcon);
+        this._limitsPillBox.add_child(this._limAgentIcon);
         this._limitsPillBox.add_child(this._lim5hLabel);
-        this._limitsPillBox.add_child(this._limSep);
-        this._limitsPillBox.add_child(this._limWkIcon);
         this._limitsPillBox.add_child(this._limWkLabel);
 
         this._pillBox.add_child(this._dot);
@@ -176,7 +171,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         this._pillBox.add_child(this._limitsPillBox);
         this.add_child(this._pillBox);
 
-        // --- Dropdown Popover (PopupMenuSection avoids GNOME's insensitive dimming) ---
+        // --- Borderless Dropdown Popover (PopupMenuSection avoids insensitive dimming) ---
         this._section = new PopupMenu.PopupMenuSection();
         this._popoverRoot = createVBox({
             style_class: 'tg-popover',
@@ -196,10 +191,71 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             coin: 'tokengoblin-coin-symbolic.svg',
             '5h': 'tokengoblin-5h-symbolic.svg',
             weekly: 'tokengoblin-weekly-symbolic.svg',
+            antigravity: 'agent-antigravity-symbolic.svg',
+            claude: 'agent-claude.svg',
+            'claude-sym': 'agent-claude-symbolic.svg',
+            gemini: 'agent-gemini.svg',
+            'gemini-sym': 'agent-gemini-symbolic.svg',
+            openai: 'agent-openai-symbolic.svg',
+            cursor: 'agent-cursor-symbolic.svg',
+            vscode: 'agent-vscode.svg',
+            copilot: 'agent-copilot-symbolic.svg',
+            cline: 'agent-cline-symbolic.svg',
+            opencode: 'agent-opencode-symbolic.svg',
+            otlp: 'agent-otlp-symbolic.svg',
+            budget: 'agent-budget-symbolic.svg',
         };
         const file = iconMap[name];
         if (!file) return null;
         return Gio.icon_new_for_string(`${this._ext.path}/icons/${file}`);
+    }
+
+    _logoKeysFor(raw, monochrome = false) {
+        const s = String(raw || '').toLowerCase();
+        if ((s.includes('claude') && (s.includes('gpt') || s.includes('openai'))) || s.includes('3p')) {
+            return monochrome ? ['claude-sym'] : ['claude', 'openai'];
+        }
+        if (s.includes('antigravity') || s === 'agy') return ['antigravity'];
+        if (s.includes('claude') || s.includes('sonnet') || s.includes('opus') || s.includes('haiku')) {
+            return [monochrome ? 'claude-sym' : 'claude'];
+        }
+        if (s.includes('gemini') || s.includes('google')) {
+            return [monochrome ? 'gemini-sym' : 'gemini'];
+        }
+        if (s.includes('codex') || s.includes('openai') || s.includes('chatgpt') || /\bgpt\b|gpt-|o1|o3|o4/.test(s)) {
+            return ['openai'];
+        }
+        if (s.includes('cursor')) return ['cursor'];
+        if (s.includes('copilot')) return ['copilot'];
+        if (s.includes('cline') || s.includes('roo')) return ['cline'];
+        if (s.includes('vscode') || s.includes('vs code') || s.includes('continue')) {
+            return ['vscode'];
+        }
+        if (s.includes('opencode')) return ['opencode'];
+        if (s.includes('otel') || s.includes('otlp')) return ['otlp'];
+        if (s.includes('budget')) return ['budget'];
+        return ['goblin'];
+    }
+
+    _createLogoBox(raw, size = 15, monochrome = false) {
+        const keys = this._logoKeysFor(raw, monochrome);
+        const box = new St.BoxLayout({
+            style_class: 'tg-logo-slot',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        const iconSz = keys.length > 1 ? Math.max(13, size - 2) : size;
+        for (const k of keys) {
+            const gicon = this._resolveIcon(k);
+            if (!gicon) continue;
+            const isColor = k === 'claude' || k === 'gemini' || k === 'vscode';
+            box.add_child(new St.Icon({
+                gicon,
+                icon_size: iconSz,
+                style_class: isColor ? 'tg-brand-icon' : 'system-status-icon tg-sym-icon',
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
+        }
+        return box;
     }
 
     _applyVisualSettings() {
@@ -288,8 +344,20 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         this._renderPopover();
     }
 
+    _restoreBasePanelIcon() {
+        const iconChoice = this._settings.get_string('panel-icon') || 'goblin';
+        if (iconChoice === 'none') {
+            this._icon.visible = false;
+        } else {
+            this._icon.gicon = this._resolveIcon(iconChoice);
+            this._icon.visible = true;
+        }
+    }
+
     _updatePanelPill() {
         const fmt = this._settings.get_string('pill-format') || 'compact';
+        this._restoreBasePanelIcon();
+
         if (this._loading) {
             this._dot.style_class = 'tg-status-dot tg-status-idle';
             this._limitsPillBox.visible = false;
@@ -323,12 +391,19 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             if (b5h || bWk) {
                 this._label.hide();
                 this._limitsPillBox.show();
+                const hot = b5h || bWk;
+                const hotKey = this._logoKeysFor(hot.label || hot.source, true)[0];
+                const hotGicon = this._resolveIcon(hotKey);
+                if (hotGicon) {
+                    this._limAgentIcon.gicon = hotGicon;
+                    this._limAgentIcon.show();
+                } else {
+                    this._limAgentIcon.hide();
+                }
+
                 const show5h = Boolean(b5h);
                 const showWk = Boolean(bWk);
-                this._lim5hIcon.visible = show5h;
                 this._lim5hLabel.visible = show5h;
-                this._limSep.visible = show5h && showWk;
-                this._limWkIcon.visible = showWk;
                 this._limWkLabel.visible = showWk;
                 if (show5h) {
                     const rem5 = b5h.remaining_pct !== undefined ? b5h.remaining_pct : Math.max(0, 100 - Number(b5h.used_pct || 0));
@@ -367,34 +442,51 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             this._label.text = `${fmtTokens(tpm)}/m`;
         } else if (fmt === 'quota') {
             if (hiLim && mode !== 'api') {
-                this._label.text = `${Math.round(hiLim.remaining_pct)}% left`;
+                const key = this._logoKeysFor(hiLim.label, true)[0];
+                const gicon = this._resolveIcon(key);
+                if (gicon) {
+                    this._icon.gicon = gicon;
+                    this._icon.visible = true;
+                }
+                this._label.text = `${Math.round(hiLim.used_pct !== undefined ? hiLim.used_pct : (100 - hiLim.remaining_pct))}%`;
             } else {
                 this._label.text = `${Math.round(this._highestLimitPct(d))}%`;
             }
         } else if (fmt === 'agent') {
             const top = (d.by_agent && d.by_agent[0]) ? d.by_agent[0].name : 'idle';
-            this._label.text = `${top}  ${tokensStr}`;
+            const key = this._logoKeysFor(top, true)[0];
+            const gicon = this._resolveIcon(key);
+            if (gicon) {
+                this._icon.gicon = gicon;
+                this._icon.visible = true;
+            }
+            const activeSess = Array.isArray(d.active_sessions) ? d.active_sessions.find(s => s.agent === top) : null;
+            const modelName = activeSess && activeSess.model ? activeSess.model : niceAgentName(top);
+            this._label.text = `${modelName}  ${tokensStr}`;
         } else {
-            // compact: adapt cleanly for subscription-only, API-only, and hybrid limit warnings
             if (mode === 'subscription' && hiLim) {
-                this._label.text = `${tokensStr}  ${Math.round(hiLim.remaining_pct)}% left`;
+                this._label.text = `${tokensStr}  ${Math.round(hiLim.remaining_pct)}%`;
             } else if (mode === 'hybrid' && lvl !== 'normal' && d.pressure_source === 'limit' && hiLim) {
-                this._label.text = `${tokensStr}  ${Math.round(hiLim.remaining_pct)}% left`;
+                this._label.text = `${tokensStr}  ${Math.round(hiLim.remaining_pct)}%`;
             } else {
                 this._label.text = `${tokensStr}  ${costStr}`;
             }
         }
     }
 
-    _addProgressRow(parent, title, rightText, subText, usedPct, warnPct = 80, critPct = 100, barWidth = 280, opts = {}) {
+    _addProgressRow(parent, title, rightText, subText, fillPct, usedPct, warnPct = 80, critPct = 100, barWidth = 316, opts = {}) {
         const row = createVBox({style_class: 'tg-list-row tg-gap-xs'});
         const top = new St.BoxLayout({x_expand: true, style_class: 'tg-row-head'});
-        top.add_child(new St.Label({
+        const left = new St.BoxLayout({style_class: 'tg-title-box', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        if (opts.logoSource) {
+            left.add_child(this._createLogoBox(opts.logoSource, 15, false));
+        }
+        left.add_child(new St.Label({
             text: title,
             style_class: 'tg-row-title',
-            x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
         }));
+        top.add_child(left);
         top.add_child(new St.Label({
             text: rightText,
             style_class: 'tg-row-value tg-num',
@@ -407,42 +499,26 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             x_expand: true,
             x_align: Clutter.ActorAlign.START,
         });
-        const clamped = Math.max(0, Math.min(100, Number(usedPct || 0)));
-        const baseFill = opts.barClass || 'tg-level-fill';
+        const clampedFill = Math.max(0, Math.min(100, Number(fillPct || 0)));
+        const clampedUsed = Math.max(0, Math.min(100, Number(usedPct || 0)));
         const fillCls =
-            clamped >= critPct ? 'tg-level-fill tg-level-crit'
-            : clamped >= warnPct ? 'tg-level-fill tg-level-warn'
-            : baseFill;
-        const fillW = clamped > 0 ? Math.max(4, Math.round((clamped / 100) * barWidth)) : 0;
+            clampedUsed >= critPct ? 'tg-level-fill tg-level-crit'
+            : clampedUsed >= warnPct ? 'tg-level-fill tg-level-warn'
+            : 'tg-level-fill';
+        const fillW = clampedFill > 0 ? Math.max(3, Math.round((clampedFill / 100) * barWidth)) : 0;
         track.set_child(new St.Widget({style_class: fillCls, style: `width: ${fillW}px;`}));
         row.add_child(track);
 
         if (subText) {
-            const subCls = clamped >= critPct
-                ? 'tg-row-sub tg-sub-crit'
-                : clamped >= warnPct
-                    ? 'tg-row-sub tg-sub-warn'
-                    : 'tg-row-sub';
-            row.add_child(new St.Label({text: subText, style_class: subCls}));
+            row.add_child(new St.Label({text: subText, style_class: 'tg-row-sub'}));
         }
         parent.add_child(row);
     }
 
     _providerDisplayName(key) {
-        if (key === 'antigravity') return 'Antigravity';
-        if (key === 'codex') return 'Codex';
+        if (key === 'antigravity') return 'Google Antigravity';
+        if (key === 'codex') return 'OpenAI Codex';
         return key;
-    }
-
-    _agentBadge(name) {
-        const low = String(name || '').toLowerCase();
-        if (low.includes('antigravity') || low.includes('vscode') || low.includes('cline') || low.includes('roo') || low.includes('cursor')) {
-            return 'IDE';
-        }
-        if (low.includes('cli') || low.includes('claude') || low.includes('codex') || low.includes('aider') || low.includes('opencode') || low.includes('goose')) {
-            return 'CLI';
-        }
-        return '';
     }
 
     _addLegendItem(parent, dotClass, text) {
@@ -455,9 +531,9 @@ class TokenGoblinIndicator extends PanelMenu.Button {
     _renderPopover() {
         this._popoverRoot.destroy_all_children();
         const layout = normalizeLayout(this._settings.get_string('card-layout'));
-        const widthPx = Math.max(260, (this._settings.get_int('popover-width') || 380) - 52);
+        const widthPx = Math.max(260, (this._settings.get_int('popover-width') || 360) - 44);
 
-        // 1. Header Bar
+        // 1. Borderless Header Bar
         const header = new St.BoxLayout({style_class: 'tg-header', x_expand: true});
         const titleBox = new St.BoxLayout({
             style_class: 'tg-title-box',
@@ -466,7 +542,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         });
         titleBox.add_child(new St.Icon({
             gicon: this._resolveIcon('goblin'),
-            icon_size: 20,
+            icon_size: 18,
             style_class: 'system-status-icon',
             y_align: Clutter.ActorAlign.CENTER,
         }));
@@ -475,12 +551,10 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-title',
             y_align: Clutter.ActorAlign.CENTER,
         }));
-        if (!this._loading) {
-            const stateLbl = this._refreshing ? 'Refreshing…' : (this._online ? 'Live' : 'Offline');
-            const stateCls = this._online ? 'tg-live-pill' : 'tg-live-pill tg-live-pill-off';
+        if (!this._loading && (this._refreshing || !this._online)) {
             titleBox.add_child(new St.Label({
-                text: stateLbl,
-                style_class: stateCls,
+                text: this._refreshing ? 'Refreshing…' : 'Offline',
+                style_class: this._online ? 'tg-row-sub' : 'tg-row-sub tg-sub-crit',
                 y_align: Clutter.ActorAlign.CENTER,
             }));
         }
@@ -516,7 +590,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         // 2. Loading state
         if (this._loading) {
-            const loadBox = createVBox({style_class: 'tg-group tg-gap-sm'});
+            const loadBox = createVBox({style_class: 'tg-group tg-gap-xs'});
             loadBox.add_child(new St.Label({text: 'Connecting to tokengoblind…', style_class: 'tg-row-title'}));
             loadBox.add_child(new St.Label({text: 'Reading local usage and quota status.', style_class: 'tg-row-sub'}));
             this._popoverRoot.add_child(loadBox);
@@ -526,13 +600,9 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         // 3. Offline recovery state
         if (!this._online || !this._lastData) {
-            const offBox = createVBox({style_class: 'tg-group tg-gap-md'});
-            const inner = createVBox({style_class: 'tg-list-row tg-gap-xs'});
-            inner.add_child(new St.Label({
-                text: 'Daemon offline',
-                style_class: 'tg-row-title',
-            }));
-            inner.add_child(new St.Label({
+            const offBox = createVBox({style_class: 'tg-group tg-gap-sm'});
+            offBox.add_child(new St.Label({text: 'Daemon offline', style_class: 'tg-row-title'}));
+            offBox.add_child(new St.Label({
                 text: `No response from 127.0.0.1:${this._settings.get_int('daemon-port')}. Start the user service to resume tracking.`,
                 style_class: 'tg-row-sub',
             }));
@@ -548,8 +618,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                 } catch (_e) { /* ignore */ }
                 this._ext.triggerPoll(this._range);
             });
-            inner.add_child(startBtn);
-            offBox.add_child(inner);
+            offBox.add_child(startBtn);
             this._popoverRoot.add_child(offBox);
             this._addFooter();
             return;
@@ -561,7 +630,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         const warnPct = (d.budgets && d.budgets.warn_pct) || 80;
         const critPct = (d.budgets && d.budgets.critical_pct) || 100;
 
-        // 4. Installed Agent Limits & Optional Budget (respects mode: hybrid | subscription | api)
+        // 4. Borderless Live Limits & Optional Daily Budget
         const showQuotas = this._settings.get_boolean('show-quotas') && d.limits_enabled !== false;
         const showBudget = this._settings.get_boolean('show-budget') && d.budgets && d.budgets.enabled !== false;
         if (showQuotas || showBudget) {
@@ -570,63 +639,53 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                 ? d.limits.installed_providers
                 : Object.keys(providers).filter(k => providers[k] && providers[k].status !== 'not_installed');
 
-            const limHead = new St.BoxLayout({x_expand: true, style_class: 'tg-section-head'});
-            limHead.add_child(new St.Label({
-                text: showQuotas ? 'Installed Agent Limits' : 'API Budget',
-                style_class: 'tg-heading',
-                x_expand: true,
-            }));
-            if (showQuotas && installedKeys.length > 0) {
-                const provSummary = installedKeys.map(k => this._providerDisplayName(k)).join(' · ');
-                const modeSuffix = d.billing_mode === 'subscription' ? 'Sub only' : 'Live';
-                limHead.add_child(new St.Label({
-                    text: `${provSummary} · ${modeSuffix}`,
-                    style_class: 'tg-heading-meta',
-                }));
-            }
-            this._popoverRoot.add_child(limHead);
-
             const limGroup = createVBox({style_class: 'tg-group'});
             let addedAny = false;
+
             if (showQuotas) {
                 const liveBuckets = (d.limits && Array.isArray(d.limits.buckets)) ? d.limits.buckets : [];
-                const maxBuckets = layout === 'compact' ? 2 : (layout === 'detailed' ? 8 : 6);
+                const maxBuckets = layout === 'compact' ? 2 : (layout === 'detailed' ? 8 : 5);
                 for (const b of liveBuckets.slice(0, maxBuckets)) {
                     const used = Number(b.used_pct || 0);
                     const rem = Number(b.remaining_pct !== undefined ? b.remaining_pct : Math.max(0, 100 - used));
                     const resetPart = b.inactive
-                        ? 'window idle'
+                        ? 'Window idle'
                         : b.expired
-                            ? 'resetting'
+                            ? 'Resetting'
                             : b.resets_in_sec > 0
-                                ? `resets in ${fmtDuration(b.resets_in_sec)}`
-                                : '';
-                    const pacePart = b.pace ? String(b.pace) : '';
-                    const sub = [`${Math.round(used)}% used`, resetPart, pacePart].filter(Boolean).join(' · ');
+                                ? `Resets in ${fmtDuration(b.resets_in_sec)}`
+                                : 'Live window';
+                    const pacePart = (b.pace === 'near limit' || b.pace === 'limit reached' || b.pace === 'fast burn')
+                        ? ` — ${b.pace}`
+                        : '';
+                    const niceTitle = String(b.label || '').replace(/\s*\(([^)]+)\)/, ' $1');
                     this._addProgressRow(
                         limGroup,
-                        b.label,
-                        `${Math.round(rem)}% left`,
-                        sub,
+                        niceTitle,
+                        `${Math.round(rem)}%`,
+                        `${resetPart}${pacePart}`,
+                        rem,
                         used,
                         warnPct,
                         critPct,
-                        widthPx
+                        widthPx,
+                        {logoSource: b.label || b.source}
                     );
                     addedAny = true;
                 }
 
-                // Show status ONLY for providers that are actually installed on this system
                 for (const provKey of installedKeys) {
                     const prov = providers[provKey];
                     if (!prov || prov.status === 'ok' || prov.status === 'disabled' || prov.status === 'not_installed') continue;
                     const row = createVBox({style_class: 'tg-list-row tg-gap-xs'});
                     const top = new St.BoxLayout({x_expand: true, style_class: 'tg-row-head'});
-                    top.add_child(new St.Label({
+                    const left = new St.BoxLayout({style_class: 'tg-title-box', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+                    left.add_child(this._createLogoBox(provKey, 15, false));
+                    left.add_child(new St.Label({
                         text: this._providerDisplayName(provKey),
                         style_class: 'tg-row-title',
-                        x_expand: true,
                     }));
+                    top.add_child(left);
                     top.add_child(new St.Label({
                         text: prov.status === 'loading' ? 'Checking…' : 'Unavailable',
                         style_class: 'tg-row-sub',
@@ -639,18 +698,19 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                     addedAny = true;
                 }
 
-                // Optional user-configured custom rolling caps (legacy defaults already stripped)
                 if (Array.isArray(d.quotas)) {
                     for (const q of d.quotas.slice(0, 3)) {
                         this._addProgressRow(
                             limGroup,
-                            `${q.label} (custom)`,
+                            q.label,
                             `${Math.round(q.pct)}%`,
-                            `${fmtTokens(q.used_tokens)} / ${fmtTokens(q.token_limit)} tokens · resets in ${fmtDuration(q.resets_in_sec)}`,
+                            `${fmtTokens(q.used_tokens)} / ${fmtTokens(q.token_limit)} — resets in ${fmtDuration(q.resets_in_sec)}`,
+                            q.pct,
                             q.pct,
                             warnPct,
                             critPct,
-                            widthPx
+                            widthPx,
+                            {logoSource: q.label}
                         );
                         addedAny = true;
                     }
@@ -660,22 +720,21 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             if (showBudget && d.budgets && d.budgets.enabled !== false) {
                 const b = d.budgets;
                 const subLabels = (d.subscription && Array.isArray(d.subscription.labels)) ? d.subscription.labels : [];
-                const monthlyNote = b.monthly_usd !== undefined
-                    ? ` · Mo ${fmtMoney(b.monthly_spent_usd, cur)} / ${fmtMoney(b.monthly_usd, cur)}`
-                    : '';
-                const planPrefix = (b.source === 'subscription' && subLabels.length > 0)
-                    ? `${subLabels.join(', ')}`
-                    : `${Math.round(b.daily_pct)}% of daily API-equiv cap`;
+                const planText = (b.source === 'subscription' && subLabels.length > 0)
+                    ? subLabels.join(', ')
+                    : `Monthly ${fmtMoney(b.monthly_spent_usd, cur)} / ${fmtMoney(b.monthly_usd, cur)}`;
+                const capStr = fmtMoney(b.daily_usd, cur, Number(b.daily_usd) % 1 === 0 ? 0 : 2);
                 this._addProgressRow(
                     limGroup,
-                    b.source === 'subscription' ? 'Daily Budget (Plan)' : 'Daily Budget',
-                    `${fmtMoney(b.daily_spent_usd, cur)} / ${fmtMoney(b.daily_usd, cur)}`,
-                    `${planPrefix}${monthlyNote}`,
+                    'Daily budget',
+                    `${fmtMoney(b.daily_spent_usd, cur)} / ${capStr}`,
+                    planText,
+                    b.daily_pct,
                     b.daily_pct,
                     warnPct,
                     critPct,
                     widthPx,
-                    {barClass: 'tg-level-fill tg-level-ok'}
+                    {logoSource: 'budget'}
                 );
                 addedAny = true;
             }
@@ -685,12 +744,8 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             }
         }
 
-        // 5. Usage Summary
-        const rangeName = this._range === 'today' ? 'Today' : (this._range === '5h' ? 'Last 5 Hours' : 'Last 7 Days');
-        this._popoverRoot.add_child(new St.Label({text: `Usage ${rangeName}`, style_class: 'tg-heading'}));
-        const usageGroup = createVBox({style_class: 'tg-group'});
-
-        const totalRow = createVBox({style_class: 'tg-list-row tg-gap-xs'});
+        // 5. Open Borderless Usage Summary Block
+        const usageGroup = createVBox({style_class: 'tg-usage-block tg-gap-xs'});
         const topLine = new St.BoxLayout({x_expand: true, style_class: 'tg-row-head'});
         topLine.add_child(new St.Label({
             text: fmtTokens(tot.total_tokens),
@@ -702,18 +757,18 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-hero-cost tg-num',
             y_align: Clutter.ActorAlign.CENTER,
         }));
-        totalRow.add_child(topLine);
+        usageGroup.add_child(topLine);
 
         const detailParts = [
-            `Cache hit ${tot.cache_hit_pct || 0}%`,
-            `saved ${fmtMoney(tot.cache_saved_usd, cur)}`,
+            `${tot.cache_hit_pct || 0}% cache hit`,
+            `${fmtMoney(tot.cache_saved_usd, cur)} saved`,
         ];
         if (this._settings.get_boolean('show-burn-rate')) {
             const tpm = (d.burn_rate && d.burn_rate.tokens_per_min) || 0;
-            if (tpm > 0) detailParts.push(`${fmtTokens(tpm)} tok/min`);
+            if (tpm > 0) detailParts.push(`${fmtTokens(tpm)}/m`);
         }
-        totalRow.add_child(new St.Label({
-            text: detailParts.join(' · '),
+        usageGroup.add_child(new St.Label({
+            text: detailParts.join(', '),
             style_class: 'tg-row-sub tg-num',
         }));
 
@@ -721,98 +776,86 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             const totalTok = Math.max(1, Number(tot.total_tokens || 0));
             const bar = new St.BoxLayout({style_class: 'tg-split-track', x_expand: true});
             const segs = [
+                [tot.cache_read_tokens || 0, 'tg-seg-cr'],
                 [tot.input_tokens || 0, 'tg-seg-in'],
                 [tot.output_tokens || 0, 'tg-seg-out'],
-                [tot.cache_read_tokens || 0, 'tg-seg-cr'],
                 [tot.cache_write_tokens || 0, 'tg-seg-cw'],
                 [tot.reasoning_tokens || 0, 'tg-seg-think'],
             ];
             for (const [val, cls] of segs) {
                 if (val <= 0) continue;
-                const segW = Math.max(4, Math.round((val / totalTok) * widthPx));
-                bar.add_child(new St.Widget({style_class: cls, style: `width: ${segW}px; height: 6px;`}));
+                const segW = Math.max(3, Math.round((val / totalTok) * widthPx));
+                bar.add_child(new St.Widget({style_class: cls, style: `width: ${segW}px; height: 4px;`}));
             }
-            totalRow.add_child(bar);
+            usageGroup.add_child(bar);
 
-            const legend = new St.BoxLayout({style_class: 'tg-legend-row', x_expand: true});
-            this._addLegendItem(legend, 'tg-seg-in', `In ${fmtTokens(tot.input_tokens)}`);
-            this._addLegendItem(legend, 'tg-seg-out', `Out ${fmtTokens(tot.output_tokens)}`);
-            this._addLegendItem(legend, 'tg-seg-cr', `Cache ${fmtTokens(tot.cache_read_tokens || 0)}`);
-            if ((tot.cache_write_tokens || 0) > 0) {
-                this._addLegendItem(legend, 'tg-seg-cw', `Write ${fmtTokens(tot.cache_write_tokens)}`);
+            if (layout === 'detailed') {
+                const legend = new St.BoxLayout({style_class: 'tg-legend-row', x_expand: true});
+                this._addLegendItem(legend, 'tg-seg-cr', `Cache ${fmtTokens(tot.cache_read_tokens || 0)}`);
+                this._addLegendItem(legend, 'tg-seg-in', `In ${fmtTokens(tot.input_tokens)}`);
+                this._addLegendItem(legend, 'tg-seg-out', `Out ${fmtTokens(tot.output_tokens)}`);
+                if ((tot.cache_write_tokens || 0) > 0) {
+                    this._addLegendItem(legend, 'tg-seg-cw', `Write ${fmtTokens(tot.cache_write_tokens)}`);
+                }
+                if ((tot.reasoning_tokens || 0) > 0) {
+                    this._addLegendItem(legend, 'tg-seg-think', `Reason ${fmtTokens(tot.reasoning_tokens || 0)}`);
+                }
+                usageGroup.add_child(legend);
             }
-            if ((tot.reasoning_tokens || 0) > 0 || layout === 'detailed') {
-                this._addLegendItem(legend, 'tg-seg-think', `Think ${fmtTokens(tot.reasoning_tokens || 0)}`);
-            }
-            totalRow.add_child(legend);
         }
-        usageGroup.add_child(totalRow);
         this._popoverRoot.add_child(usageGroup);
 
-        // 6. Active Agents (flat boxed list)
+        // 6. Open Borderless Agents List with Official Bare SVG Logos
         if (this._settings.get_boolean('show-agents')) {
             const agentsAll = d.by_agent || [];
-            this._popoverRoot.add_child(new St.Label({text: 'Active Agents', style_class: 'tg-heading'}));
             const agGroup = createVBox({style_class: 'tg-group'});
             const maxA = Math.max(1, this._settings.get_int('max-agents') || 5);
             const agents = agentsAll.slice(0, maxA);
             const activeSess = Array.isArray(d.active_sessions) ? d.active_sessions : [];
             if (!agents.length) {
-                const emptyRow = createVBox({style_class: 'tg-list-row'});
-                emptyRow.add_child(new St.Label({
+                agGroup.add_child(new St.Label({
                     text: 'No usage recorded in this window.',
                     style_class: 'tg-row-sub',
                 }));
-                agGroup.add_child(emptyRow);
             } else {
                 for (const a of agents) {
-                    const outer = createVBox({style_class: 'tg-list-row tg-gap-xs'});
-                    const row = new St.BoxLayout({style_class: 'tg-row-head', x_expand: true});
-                    const left = new St.BoxLayout({style_class: 'tg-title-box', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-                    if (a.active) {
-                        left.add_child(new St.Widget({
-                            style_class: 'tg-status-dot tg-status-ok',
-                            y_align: Clutter.ActorAlign.CENTER,
-                            accessible_name: 'Active',
-                        }));
-                    }
-                    left.add_child(new St.Label({
-                        text: a.name,
-                        style_class: 'tg-row-title',
-                        y_align: Clutter.ActorAlign.CENTER,
-                    }));
-                    const badge = this._agentBadge(a.name);
-                    if (badge) {
-                        left.add_child(new St.Label({
-                            text: badge,
-                            style_class: 'tg-mini-badge',
-                            y_align: Clutter.ActorAlign.CENTER,
-                        }));
-                    }
-                    row.add_child(left);
-                    row.add_child(new St.Label({
-                        text: `${fmtTokens(a.total_tokens)}  ${fmtMoney(a.cost_usd, cur)}`,
-                        style_class: 'tg-row-value tg-num',
-                        y_align: Clutter.ActorAlign.CENTER,
-                    }));
-                    outer.add_child(row);
+                    const row = new St.BoxLayout({style_class: 'tg-agent-row', x_expand: true});
+                    const left = new St.BoxLayout({style_class: 'tg-agent-left', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+                    left.add_child(this._createLogoBox(a.name, 16, false));
 
+                    const textCol = createVBox({style_class: 'tg-gap-xxs', x_expand: true});
+                    textCol.add_child(new St.Label({
+                        text: niceAgentName(a.name),
+                        style_class: 'tg-row-title',
+                    }));
                     const sessForAgent = activeSess.filter(s => s.agent === a.name);
-                    const subParts = [];
+                    let subLine = '';
                     if (sessForAgent.length > 0) {
                         const models = [...new Set(sessForAgent.map(s => s.model).filter(Boolean))].slice(0, 2);
-                        if (models.length) subParts.push(models.join(', '));
-                        subParts.push(`${sessForAgent.length} active session${sessForAgent.length === 1 ? '' : 's'}`);
-                    } else if (layout === 'detailed' || a.cache_hit_pct) {
-                        subParts.push(`${a.requests || 0} calls · ${a.cache_hit_pct || 0}% cache`);
+                        subLine = models.join(', ');
+                    } else if (a.requests) {
+                        subLine = `${a.requests} calls, ${a.cache_hit_pct || 0}% cache`;
                     }
-                    if (subParts.length) {
-                        outer.add_child(new St.Label({
-                            text: subParts.join(' · '),
-                            style_class: 'tg-row-sub tg-num',
+                    if (subLine) {
+                        textCol.add_child(new St.Label({
+                            text: subLine,
+                            style_class: 'tg-row-sub',
                         }));
                     }
-                    agGroup.add_child(outer);
+                    left.add_child(textCol);
+                    row.add_child(left);
+
+                    const rightCol = createVBox({style_class: 'tg-gap-xxs', y_align: Clutter.ActorAlign.CENTER});
+                    rightCol.add_child(new St.Label({
+                        text: fmtTokens(a.total_tokens),
+                        style_class: 'tg-row-value tg-num tg-right',
+                    }));
+                    rightCol.add_child(new St.Label({
+                        text: fmtMoney(a.cost_usd, cur),
+                        style_class: 'tg-row-sub tg-num tg-right',
+                    }));
+                    row.add_child(rightCol);
+                    agGroup.add_child(row);
                 }
             }
             this._popoverRoot.add_child(agGroup);
@@ -843,6 +886,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             label: 'Preferences',
             style_class: 'tg-btn-secondary',
             can_focus: true,
+            x_expand: true,
         });
         prefsBtn.connect('clicked', () => {
             this.menu.close();

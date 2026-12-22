@@ -19,8 +19,8 @@
       <summary>Symbolic icon: goblin, bolt, coin, none</summary>
     </key>
     <key name="show-status-dot" type="b">
-      <default>true</default>
-      <summary>Show green/amber/red status dot next to the icon</summary>
+      <default>false</default>
+      <summary>Show optional status dot next to the panel icon</summary>
     </key>
     <key name="panel-pill-style" type="s">
       <default>'native'</default>

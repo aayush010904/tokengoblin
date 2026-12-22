@@ -1,34 +1,34 @@
 /*
  * TokenGoblin GNOME Shell Stylesheet (GNOME 45–51)
- * Native Adwaita / Quick Settings styling.
+ * Borderless minimal system-sans design.
  * Compatible with Blur My Shell, Open Bar, Dash to Panel, Tiling Shell.
  */
 
 /* ========================================================================= */
-/* 1. Top Panel Pill                                                         */
+/* 1. Top Panel Indicator (Borderless Native Default)                        */
 /* ========================================================================= */
 .tg-panel-box {
-  spacing: 6px;
+  spacing: 7px;
   padding: 0 4px;
 }
 
 .tg-panel-pill-native {
   background-color: transparent;
-  border-radius: 99px;
+  border: none;
   padding: 0 4px;
 }
 
 .tg-panel-pill-glass {
-  background-color: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: none;
   border-radius: 99px;
   padding: 2px 10px;
   margin: 2px 0;
 }
 
 .tg-panel-pill-tinted {
-  background-color: rgba(53, 132, 228, 0.24);
-  border: 1px solid rgba(53, 132, 228, 0.55);
+  background-color: rgba(255, 255, 255, 0.12);
+  border: none;
   border-radius: 99px;
   padding: 2px 10px;
   margin: 2px 0;
@@ -36,49 +36,46 @@
 
 .tg-panel-label {
   font-size: 0.92em;
-  font-weight: 600;
+  font-weight: 500;
   font-feature-settings: "tnum";
 }
 
+.tg-panel-muted {
+  opacity: 0.62;
+  font-weight: 400;
+}
+
 .tg-panel-limits-box {
-  spacing: 4px;
+  spacing: 6px;
 }
 
-.tg-panel-lim-icon {
-  icon-size: 13px;
-  padding: 0 1px 0 0;
+.tg-panel-agent-icon {
+  icon-size: 14px;
 }
 
-.tg-panel-sep {
-  font-size: 0.85em;
-  opacity: 0.55;
-  padding: 0 2px;
-}
-
-/* Status indicator (always paired with accessible text/state) */
 .tg-status-dot {
   /* unslop-anything-ignore status-dot */
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 99px;
 }
-.tg-status-ok   { background-color: #2ec27e; }
-.tg-status-warn { background-color: #e5a50a; }
-.tg-status-crit { background-color: #e01b24; }
-.tg-status-idle { background-color: rgba(180, 180, 185, 0.55); }
+.tg-status-ok   { background-color: #3b9e70; }
+.tg-status-warn { background-color: #d99b26; }
+.tg-status-crit { background-color: #d94b4b; }
+.tg-status-idle { background-color: rgba(160, 165, 175, 0.50); }
 
 /* ========================================================================= */
-/* 2. Popover Root, Font Scales & Spacing                                    */
+/* 2. Borderless Popover Root, Spacing & Logos                               */
 /* ========================================================================= */
 .tg-popover {
-  padding: 14px 16px;
-  spacing: 9px;
+  padding: 20px 22px;
+  spacing: 18px;
   font-size: 10pt;
 }
 
 .tg-popover-compact {
-  padding: 10px 12px;
-  spacing: 6px;
+  padding: 14px 16px;
+  spacing: 12px;
 }
 
 .tg-font-sm     { font-size: 9pt; }
@@ -86,57 +83,26 @@
 .tg-font-lg     { font-size: 11pt; }
 .tg-font-xl     { font-size: 12pt; }
 
-.tg-header       { spacing: 8px; padding-bottom: 6px; }
-.tg-section-head { spacing: 8px; padding: 4px 2px 0 2px; }
-.tg-title-box    { spacing: 7px; }
-.tg-row-head     { spacing: 8px; }
-.tg-gap-xs       { spacing: 4px; }
-.tg-gap-sm       { spacing: 6px; }
-.tg-gap-md       { spacing: 8px; }
+.tg-header       { spacing: 10px; padding-bottom: 2px; }
+.tg-title-box    { spacing: 8px; }
+.tg-logo-slot    { spacing: 4px; }
+.tg-row-head     { spacing: 10px; }
+.tg-agent-row    { spacing: 10px; padding: 2px 0; }
+.tg-agent-left   { spacing: 10px; }
+.tg-gap-xxs      { spacing: 2px; }
+.tg-gap-xs       { spacing: 5px; }
+.tg-gap-sm       { spacing: 8px; }
 
-.tg-live-pill {
-  font-size: 0.78em;
-  font-weight: 700;
-  color: #2ec27e;
-  background-color: rgba(46, 194, 126, 0.16);
-  border: 1px solid rgba(46, 194, 126, 0.34);
-  border-radius: 99px;
-  padding: 2px 8px;
-}
-.tg-live-pill-off {
-  color: #ff7b72;
-  background-color: rgba(224, 27, 36, 0.16);
-  border-color: rgba(224, 27, 36, 0.38);
+.tg-brand-icon,
+.tg-sym-icon {
+  icon-size: 15px;
 }
 
-.tg-mini-badge {
-  font-size: 0.72em;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.78);
-  background-color: rgba(255, 255, 255, 0.10);
-  border-radius: 5px;
-  padding: 1px 6px;
-}
-.tg-contrast-light-crisp .tg-mini-badge {
-  color: rgba(0, 0, 0, 0.72);
-  background-color: rgba(0, 0, 0, 0.08);
-}
-
-.tg-heading-meta {
-  font-size: 0.80em;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.56);
-}
-.tg-contrast-light-crisp .tg-heading-meta {
-  color: rgba(0, 0, 0, 0.52);
-}
-
-.tg-sub-warn { color: #f5c211; }
-.tg-sub-crit { color: #ff7b72; }
+.tg-sub-crit { color: #d94b4b; }
 
 .tg-legend-row {
   spacing: 10px;
-  padding-top: 3px;
+  padding-top: 4px;
 }
 .tg-legend-item {
   spacing: 4px;
@@ -144,36 +110,31 @@
 .tg-legend-dot {
   width: 7px;
   height: 7px;
-  border-radius: 99px;
+  border-radius: 2px;
 }
 .tg-legend-label {
   font-size: 0.78em;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(242, 243, 245, 0.65);
 }
 .tg-contrast-light-crisp .tg-legend-label {
-  color: rgba(0, 0, 0, 0.66);
+  color: rgba(17, 19, 24, 0.60);
 }
 
 /* ========================================================================= */
-/* 3. Contrast Modes (Adwaita Dark / High Contrast / Adwaita Light)          */
+/* 3. Contrast Modes (Dark / High Contrast / Light)                          */
 /* ========================================================================= */
 .tg-contrast-dark-crisp {
-  color: #f6f5f4;
+  color: #f2f3f5;
 }
 .tg-contrast-dark-crisp .tg-title,
 .tg-contrast-dark-crisp .tg-row-title,
 .tg-contrast-dark-crisp .tg-row-value,
-.tg-contrast-dark-crisp .tg-hero-val {
-  color: #ffffff;
-}
+.tg-contrast-dark-crisp .tg-hero-val,
 .tg-contrast-dark-crisp .tg-hero-cost {
-  color: #2ec27e;
-}
-.tg-contrast-dark-crisp .tg-heading {
-  color: rgba(255, 255, 255, 0.72);
+  color: #f2f3f5;
 }
 .tg-contrast-dark-crisp .tg-row-sub {
-  color: rgba(255, 255, 255, 0.68);
+  color: #8e939e;
 }
 
 .tg-contrast-high-contrast {
@@ -183,135 +144,89 @@
 .tg-contrast-high-contrast .tg-row-title,
 .tg-contrast-high-contrast .tg-row-value,
 .tg-contrast-high-contrast .tg-hero-val,
-.tg-contrast-high-contrast .tg-hero-cost,
-.tg-contrast-high-contrast .tg-heading {
+.tg-contrast-high-contrast .tg-hero-cost {
   color: #ffffff;
   font-weight: 700;
 }
 .tg-contrast-high-contrast .tg-row-sub {
-  color: rgba(255, 255, 255, 0.90);
-}
-.tg-contrast-high-contrast .tg-group {
-  border-color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .tg-contrast-light-crisp {
-  color: #241f31;
+  color: #111318;
 }
 .tg-contrast-light-crisp .tg-title,
 .tg-contrast-light-crisp .tg-row-title,
 .tg-contrast-light-crisp .tg-row-value,
 .tg-contrast-light-crisp .tg-hero-val,
 .tg-contrast-light-crisp .tg-hero-cost {
-  color: #1c1c1e;
-}
-.tg-contrast-light-crisp .tg-heading {
-  color: rgba(0, 0, 0, 0.65);
+  color: #111318;
 }
 .tg-contrast-light-crisp .tg-row-sub {
-  color: rgba(0, 0, 0, 0.62);
+  color: #5e6470;
 }
 .tg-contrast-light-crisp .tg-seg-btn,
 .tg-contrast-light-crisp .tg-btn-secondary,
 .tg-contrast-light-crisp .tg-icon-btn {
-  color: #1c1c1e;
+  color: #5e6470;
+}
+.tg-contrast-light-crisp .tg-seg-btn:hover,
+.tg-contrast-light-crisp .tg-btn-secondary:hover,
+.tg-contrast-light-crisp .tg-icon-btn:hover {
+  color: #111318;
 }
 
 /* ========================================================================= */
-/* 4. Boxed-List Surfaces (Adwaita Solid default + optional Blur My Shell)   */
+/* 4. Borderless Open Groups (Zero Cards, Zero Nested Boxes)                 */
 /* ========================================================================= */
 .tg-group {
-  background-color: #26262e;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  spacing: 0;
+  background-color: transparent;
+  border: none;
+  spacing: 14px;
+}
+
+.tg-usage-block {
+  background-color: transparent;
+  border: none;
+  padding: 2px 0;
 }
 
 .tg-list-row {
-  padding: 10px 13px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-.tg-list-row:last-child {
-  border-bottom-width: 0;
-}
-
-.tg-surface-solid .tg-group {
-  background-color: #26262e;
-  border-color: rgba(255, 255, 255, 0.09);
-}
-.tg-surface-frosted .tg-group {
-  background-color: rgba(38, 38, 42, 0.72);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-.tg-surface-blur-native .tg-group {
-  background-color: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.tg-contrast-light-crisp.tg-surface-solid .tg-group {
-  background-color: #ffffff;
-  border-color: rgba(0, 0, 0, 0.12);
-}
-.tg-contrast-light-crisp.tg-surface-frosted .tg-group {
-  background-color: rgba(255, 255, 255, 0.78);
-  border-color: rgba(0, 0, 0, 0.12);
-}
-.tg-contrast-light-crisp.tg-surface-blur-native .tg-group {
-  background-color: rgba(255, 255, 255, 0.62);
-  border-color: rgba(0, 0, 0, 0.12);
-}
-.tg-contrast-light-crisp .tg-list-row {
-  border-bottom-color: rgba(0, 0, 0, 0.08);
-}
-
-/* Optional Style Variations (subtle, native-first) */
-.tg-style-slate .tg-group {
-  background-color: rgba(46, 52, 64, 0.88);
-  border-color: rgba(136, 192, 208, 0.20);
-}
-.tg-style-mono .tg-group {
-  border-radius: 6px;
-  border-color: rgba(255, 255, 255, 0.20);
-}
-.tg-style-frosted .tg-group {
-  background-color: rgba(40, 42, 48, 0.68);
+  padding: 0;
+  border: none;
+  background-color: transparent;
 }
 
 /* ========================================================================= */
-/* 5. Typography                                                             */
+/* 5. Pure System Sans-Serif Typography                                      */
 /* ========================================================================= */
 .tg-title {
-  font-size: 1.06em;
-  font-weight: 700;
-}
-
-.tg-heading {
-  font-size: 0.88em;
-  font-weight: 700;
-  padding: 4px 2px 0 2px;
+  font-size: 1.02em;
+  font-weight: 500;
 }
 
 .tg-row-title {
   font-size: 0.94em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tg-row-value {
   font-size: 0.92em;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tg-row-sub {
-  font-size: 0.83em;
+  font-size: 0.82em;
+  font-weight: 400;
 }
 
 .tg-hero-val {
-  font-size: 1.38em;
-  font-weight: 700;
+  font-size: 1.44em;
+  font-weight: 600;
 }
 
 .tg-hero-cost {
-  font-size: 1.12em;
+  font-size: 1.38em;
   font-weight: 600;
 }
 
@@ -319,190 +234,136 @@
   font-feature-settings: "tnum";
 }
 
+.tg-right {
+  text-align: right;
+}
+
 /* ========================================================================= */
-/* 6. Controls (Linked Segmented Buttons, Icon Button, Footer Buttons)       */
+/* 6. Quiet Borderless Controls & 3px Meters                                 */
 /* ========================================================================= */
 .tg-linked {
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  padding: 2px;
-  spacing: 2px;
-}
-.tg-contrast-light-crisp .tg-linked {
-  background-color: rgba(0, 0, 0, 0.06);
-  border-color: rgba(0, 0, 0, 0.10);
+  background-color: transparent;
+  border: none;
+  spacing: 10px;
 }
 
 .tg-seg-btn {
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 0.85em;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.80);
+  padding: 2px 1px;
+  border: none;
+  border-bottom: 1.5px solid transparent;
+  background-color: transparent;
+  font-size: 0.86em;
+  font-weight: 400;
+  color: #8e939e;
 }
 .tg-seg-btn:hover {
-  background-color: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
+  color: #f2f3f5;
 }
 .tg-seg-btn:focus {
-  box-shadow: inset 0 0 0 2px #3584e4;
-}
-.tg-seg-btn:active {
-  background-color: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(242, 243, 245, 0.55);
+  border-radius: 3px;
 }
 .tg-seg-btn-active {
-  background-color: rgba(255, 255, 255, 0.18);
-  color: #ffffff;
+  color: #f2f3f5;
+  font-weight: 500;
+  border-bottom: 1.5px solid #f2f3f5;
 }
 .tg-contrast-light-crisp .tg-seg-btn-active {
-  background-color: #ffffff;
-  color: #1c1c1e;
+  color: #111318;
+  border-bottom: 1.5px solid #111318;
 }
 
 .tg-icon-btn {
-  padding: 5px 6px;
-  border-radius: 8px;
-  background-color: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  color: #ffffff;
+  padding: 4px;
+  border: none;
+  border-radius: 6px;
+  background-color: transparent;
+  color: #8e939e;
 }
 .tg-icon-btn:hover {
-  background-color: rgba(255, 255, 255, 0.15);
+  color: #f2f3f5;
 }
 .tg-icon-btn:focus {
-  box-shadow: inset 0 0 0 2px #3584e4;
-}
-.tg-icon-btn:active {
-  background-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(242, 243, 245, 0.55);
 }
 
-/* Progress / Level Bars */
+/* 3px Ultra-Slim Borderless Quota Tracks */
 .tg-level-track {
-  height: 6px;
+  height: 3px;
   border-radius: 99px;
-  background-color: rgba(255, 255, 255, 0.14);
+  background-color: rgba(255, 255, 255, 0.10);
 }
 .tg-contrast-light-crisp .tg-level-track {
-  background-color: rgba(0, 0, 0, 0.12);
+  background-color: rgba(0, 0, 0, 0.10);
 }
 .tg-level-fill {
-  height: 6px;
+  height: 3px;
   border-radius: 99px;
-  background-color: #3584e4;
+  background-color: #9aa0ac;
 }
-.tg-level-ok   { background-color: #2ec27e; }
-.tg-level-warn { background-color: #e5a50a; }
-.tg-level-crit { background-color: #e01b24; }
+.tg-contrast-light-crisp .tg-level-fill {
+  background-color: #3a3f4b;
+}
+.tg-level-warn { background-color: #d99b26; }
+.tg-level-crit { background-color: #d94b4b; }
 
-/* Token mix split bar */
+/* 4px Matte Token Mix Split Bar */
 .tg-split-track {
-  height: 6px;
+  height: 4px;
   border-radius: 99px;
-  background-color: rgba(255, 255, 255, 0.10);
+  background-color: rgba(255, 255, 255, 0.08);
   spacing: 2px;
   margin-top: 4px;
-  margin-bottom: 2px;
 }
-.tg-seg-in    { background-color: #3584e4; border-radius: 2px; }
-.tg-seg-out   { background-color: #2ec27e; border-radius: 2px; }
-.tg-seg-cr    { background-color: #2190a4; border-radius: 2px; }
-.tg-seg-cw    { background-color: #e5a50a; border-radius: 2px; }
-.tg-seg-think { background-color: #9141ac; border-radius: 2px; }
+.tg-contrast-light-crisp .tg-split-track {
+  background-color: rgba(0, 0, 0, 0.08);
+}
+.tg-seg-cr    { background-color: #3a8d99; border-radius: 2px; }
+.tg-seg-in    { background-color: #4b7ec2; border-radius: 2px; }
+.tg-seg-out   { background-color: #3b9e70; border-radius: 2px; }
+.tg-seg-cw    { background-color: #c99538; border-radius: 2px; }
+.tg-seg-think { background-color: #8368a6; border-radius: 2px; }
 
-/* Footer Action Buttons */
+/* Quiet Borderless Footer Buttons */
 .tg-footer {
-  spacing: 8px;
-  padding-top: 4px;
+  spacing: 10px;
+  padding-top: 2px;
 }
 .tg-btn-primary {
-  background-color: #3584e4;
-  color: #ffffff;
-  font-weight: 700;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: none;
+  color: #f2f3f5;
+  font-weight: 500;
   font-size: 0.90em;
-  border-radius: 8px;
-  padding: 7px 12px;
+  border-radius: 7px;
+  padding: 8px 12px;
 }
 .tg-btn-primary:hover {
-  background-color: #4b94eb;
+  background-color: rgba(255, 255, 255, 0.13);
 }
 .tg-btn-primary:focus {
-  box-shadow: inset 0 0 0 2px #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgba(242, 243, 245, 0.65);
 }
-.tg-btn-primary:active {
-  background-color: #2669b8;
+.tg-contrast-light-crisp .tg-btn-primary {
+  background-color: rgba(0, 0, 0, 0.06);
+  color: #111318;
 }
+.tg-contrast-light-crisp .tg-btn-primary:hover {
+  background-color: rgba(0, 0, 0, 0.10);
+}
+
 .tg-btn-secondary {
-  background-color: rgba(255, 255, 255, 0.10);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-  font-weight: 600;
+  background-color: transparent;
+  border: none;
+  color: #8e939e;
+  font-weight: 400;
   font-size: 0.90em;
-  border-radius: 8px;
-  padding: 7px 12px;
+  border-radius: 7px;
+  padding: 8px 12px;
 }
 .tg-btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.16);
+  color: #f2f3f5;
 }
 .tg-btn-secondary:focus {
-  box-shadow: inset 0 0 0 2px #3584e4;
+  box-shadow: inset 0 0 0 1.5px rgba(242, 243, 245, 0.55);
 }
-.tg-btn-secondary:active {
-  background-color: rgba(255, 255, 255, 0.22);
-}
-.tg-contrast-light-crisp .tg-btn-secondary {
-  background-color: rgba(0, 0, 0, 0.06);
-  border-color: rgba(0, 0, 0, 0.12);
-  color: #1c1c1e;
-}
-
-/* ========================================================================= */
-/* 7. GNOME 47+ Accent Palette                                               */
-/* ========================================================================= */
-.tg-accent-teal .tg-btn-primary,
-.tg-accent-teal .tg-level-fill { background-color: #2190a4; color: #ffffff; }
-.tg-accent-teal .tg-seg-btn:focus,
-.tg-accent-teal .tg-icon-btn:focus,
-.tg-accent-teal .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #2190a4; }
-
-.tg-accent-green .tg-btn-primary,
-.tg-accent-green .tg-level-fill { background-color: #26a269; color: #ffffff; }
-.tg-accent-green .tg-seg-btn:focus,
-.tg-accent-green .tg-icon-btn:focus,
-.tg-accent-green .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #26a269; }
-
-.tg-accent-yellow .tg-btn-primary,
-.tg-accent-yellow .tg-level-fill { background-color: #c88800; color: #ffffff; }
-.tg-accent-yellow .tg-seg-btn:focus,
-.tg-accent-yellow .tg-icon-btn:focus,
-.tg-accent-yellow .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #e5a50a; }
-
-.tg-accent-orange .tg-btn-primary,
-.tg-accent-orange .tg-level-fill { background-color: #e66100; color: #ffffff; }
-.tg-accent-orange .tg-seg-btn:focus,
-.tg-accent-orange .tg-icon-btn:focus,
-.tg-accent-orange .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #e66100; }
-
-.tg-accent-red .tg-btn-primary,
-.tg-accent-red .tg-level-fill { background-color: #c01c28; color: #ffffff; }
-.tg-accent-red .tg-seg-btn:focus,
-.tg-accent-red .tg-icon-btn:focus,
-.tg-accent-red .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #e01b24; }
-
-.tg-accent-pink .tg-btn-primary,
-.tg-accent-pink .tg-level-fill { background-color: #d56199; color: #ffffff; }
-.tg-accent-pink .tg-seg-btn:focus,
-.tg-accent-pink .tg-icon-btn:focus,
-.tg-accent-pink .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #d56199; }
-
-.tg-accent-purple .tg-btn-primary,
-.tg-accent-purple .tg-level-fill { background-color: #9141ac; color: #ffffff; }
-.tg-accent-purple .tg-seg-btn:focus,
-.tg-accent-purple .tg-icon-btn:focus,
-.tg-accent-purple .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #9141ac; }
-
-.tg-accent-slate .tg-btn-primary,
-.tg-accent-slate .tg-level-fill { background-color: #5e728a; color: #ffffff; }
-.tg-accent-slate .tg-seg-btn:focus,
-.tg-accent-slate .tg-icon-btn:focus,
-.tg-accent-slate .tg-btn-secondary:focus { box-shadow: inset 0 0 0 2px #6f8396; }
