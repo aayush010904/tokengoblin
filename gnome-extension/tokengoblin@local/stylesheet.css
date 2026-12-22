@@ -44,6 +44,11 @@
   spacing: 4px;
 }
 
+.tg-panel-lim-icon {
+  icon-size: 13px;
+  padding: 0 1px 0 0;
+}
+
 .tg-panel-sep {
   font-size: 0.85em;
   opacity: 0.55;

@@ -138,8 +138,8 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             visible: false,
         });
         this._lim5hIcon = new St.Icon({
-            icon_name: 'preferences-system-time-symbolic',
-            style_class: 'system-status-icon',
+            gicon: this._resolveIcon('5h'),
+            style_class: 'system-status-icon tg-panel-lim-icon',
             icon_size: 13,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -154,8 +154,8 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._limWkIcon = new St.Icon({
-            icon_name: 'x-office-calendar-symbolic',
-            style_class: 'system-status-icon',
+            gicon: this._resolveIcon('weekly'),
+            style_class: 'system-status-icon tg-panel-lim-icon',
             icon_size: 13,
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -194,6 +194,8 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             goblin: 'tokengoblin-symbolic.svg',
             bolt: 'tokengoblin-bolt-symbolic.svg',
             coin: 'tokengoblin-coin-symbolic.svg',
+            '5h': 'tokengoblin-5h-symbolic.svg',
+            weekly: 'tokengoblin-weekly-symbolic.svg',
         };
         const file = iconMap[name];
         if (!file) return null;
@@ -268,11 +270,13 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         let worst5h = null;
         let worstWk = null;
         for (const b of buckets) {
-            const win = String(b.window || b.window_label || '').toLowerCase();
+            const hay = `${b.window || ''} ${b.window_label || ''} ${b.label || ''} ${b.id || ''}`.toLowerCase().replace(/[_:-]+/g, ' ');
             const used = Number(b.used_pct || 0);
-            if (win === '5h' || win === '5-hour' || win === '5hr') {
+            const is5h = /\b5\s*h(ou)?r?s?\b|\bfive\s+hour\b|\b300m\b/.test(hay);
+            const isWk = /\bweek(ly)?\b|\b7\s*d(ays?)?\b|\b1\s*w\b|\b168h\b|\bwk\b/.test(hay);
+            if (is5h) {
                 if (!worst5h || used > Number(worst5h.used_pct || 0)) worst5h = b;
-            } else if (win === 'weekly' || win === 'week' || win === '7d') {
+            } else if (isWk) {
                 if (!worstWk || used > Number(worstWk.used_pct || 0)) worstWk = b;
             }
         }
@@ -317,8 +321,8 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         if (fmt === 'limits') {
             const {b5h, bWk} = this._summarizeWindowBuckets(d);
             if (b5h || bWk) {
-                this._label.visible = false;
-                this._limitsPillBox.visible = true;
+                this._label.hide();
+                this._limitsPillBox.show();
                 const show5h = Boolean(b5h);
                 const showWk = Boolean(bWk);
                 this._lim5hIcon.visible = show5h;
@@ -334,16 +338,18 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                     const remW = bWk.remaining_pct !== undefined ? bWk.remaining_pct : Math.max(0, 100 - Number(bWk.used_pct || 0));
                     this._limWkLabel.text = `${Math.round(Number(remW))}%`;
                 }
+                this._pillBox.queue_relayout();
                 return;
             }
-            this._limitsPillBox.visible = false;
-            this._label.visible = true;
+            this._limitsPillBox.hide();
+            this._label.show();
             this._label.text = '—';
+            this._pillBox.queue_relayout();
             return;
         }
 
-        this._limitsPillBox.visible = false;
-        this._label.visible = true;
+        this._limitsPillBox.hide();
+        this._label.show();
 
         const tot = d.totals || {};
         const cur = d.currency || {symbol: '$', rate: 1};

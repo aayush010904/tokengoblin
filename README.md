@@ -192,6 +192,10 @@ node --input-type=module --check < gnome-extension/tokengoblin@local/extension.j
 node --input-type=module --check < gnome-extension/tokengoblin@local/prefs.js
 ```
 
+## Contributing
+
+Bug reports, new agent adapters, UI tweaks, and docs improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, test commands, and adapter guidelines.
+
 ## License
 
 [MIT](LICENSE)
