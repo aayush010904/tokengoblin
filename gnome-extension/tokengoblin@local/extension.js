@@ -201,7 +201,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         // 1. Header row (Brand + Burn badge + Range switcher)
         const header = new St.BoxLayout({style_class: 'tg-header', x_expand: true});
-        const titleBox = new St.BoxLayout({spacing: 6, x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        const titleBox = new St.BoxLayout({style_class: 'tg-title-box', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
         titleBox.add_child(new St.Label({text: 'TokenGoblin', style_class: 'tg-title'}));
 
         if (this._online && this._lastData && this._settings.get_boolean('show-burn-rate')) {
@@ -232,7 +232,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         // 2. Offline recovery state
         if (!this._online || !this._lastData) {
-            const card = createVBox({style_class: 'tg-card', spacing: 8});
+            const card = createVBox({style_class: 'tg-card tg-gap-lg'});
             card.add_child(new St.Label({
                 text: 'tokengoblind daemon is offline',
                 style_class: 'tg-agent-name',
@@ -263,7 +263,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         const cur = d.currency || {symbol: '$', rate: 1};
 
         // 3. Hero KPI Card + Stacked Token Split Bar
-        const heroCard = createVBox({style_class: 'tg-card', spacing: 6});
+        const heroCard = createVBox({style_class: 'tg-card tg-gap-md'});
         const heroRow = new St.BoxLayout({x_expand: true});
         const leftCol = createVBox({x_expand: true});
         leftCol.add_child(new St.Label({
@@ -316,7 +316,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         // 4. Per-Agent Breakdown
         if (this._settings.get_boolean('show-agents')) {
-            const agentsCard = createVBox({style_class: 'tg-card', spacing: 4});
+            const agentsCard = createVBox({style_class: 'tg-card tg-gap-sm'});
             agentsCard.add_child(new St.Label({text: 'Coding Agents', style_class: 'tg-muted'}));
             const maxA = Math.max(1, this._settings.get_int('max-agents') || 5);
             const agents = (d.by_agent || []).slice(0, maxA);
@@ -353,11 +353,11 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         const showBudget = this._settings.get_boolean('show-budget');
         const showQuotas = this._settings.get_boolean('show-quotas');
         if (showBudget || showQuotas) {
-            const barsCard = createVBox({style_class: 'tg-card', spacing: 7});
+            const barsCard = createVBox({style_class: 'tg-card tg-gap-md'});
             const barWidthPx = Math.max(240, (this._settings.get_int('popover-width') || 380) - 54);
 
             const addProgress = (title, rightText, pct) => {
-                const box = createVBox({spacing: 3});
+                const box = createVBox({style_class: 'tg-gap-xs'});
                 const hdr = new St.BoxLayout({x_expand: true});
                 hdr.add_child(new St.Label({text: title, style_class: 'tg-agent-name', x_expand: true}));
                 hdr.add_child(new St.Label({text: rightText, style_class: 'tg-muted tg-mono'}));
@@ -526,7 +526,8 @@ export default class TokenGoblinExtension extends Extension {
                         this._indicator?.updateData(null, false);
                         return;
                     }
-                    const text = new TextDecoder('utf-8').decode(bytes.get_data());
+                    const raw = bytes.get_data();
+                    const text = new TextDecoder('utf-8').decode(raw || new Uint8Array());
                     const data = JSON.parse(text);
                     this._indicator?.updateData(data, true);
                     this._handleAlerts(data.alerts || []);

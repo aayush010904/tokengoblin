@@ -2,7 +2,7 @@
 
 **Watching your AI agents eat your context window.**
 
-A native **GNOME 45–50 (49+ ready)** top-bar token, cost, cache, and quota dashboard built for **Arch Linux / Fedora / Ubuntu** laptops — with full **Blur My Shell** compatibility, zero `pip` dependencies (pure Python 3 stdlib), strict metadata-only local privacy, and universal compatibility across every coding agent.
+A native **GNOME 45–51** top-bar token, cost, cache, and quota dashboard built for **Arch Linux / Fedora / Ubuntu** laptops — with full **Blur My Shell** compatibility, zero `pip` dependencies (pure Python 3 stdlib), strict metadata-only local privacy, and universal compatibility across every coding agent.
 
 ---
 

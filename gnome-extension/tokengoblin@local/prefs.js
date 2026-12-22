@@ -47,7 +47,12 @@ function addSpinRow(group, settings, key, title, subtitle, lower, upper, step = 
             value: settings.get_int(key),
         }),
     });
-    settings.bind(key, row, 'value', Gio.SettingsBindFlags.DEFAULT);
+    row.connect('notify::value', () => {
+        const val = Math.round(row.get_value());
+        if (settings.get_int(key) !== val) {
+            settings.set_int(key, val);
+        }
+    });
     group.add(row);
     return row;
 }

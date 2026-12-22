@@ -55,7 +55,8 @@ cp "$SCRIPT_DIR/systemd/tokengoblin.service" "$SYSTEMD_DIR/tokengoblin.service"
 if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
   systemctl --user daemon-reload
   systemctl --user enable --now tokengoblin.service
-  echo "  ✓ Started tokengoblin.service (systemd --user)"
+  systemctl --user restart tokengoblin.service
+  echo "  ✓ Started/restarted tokengoblin.service (systemd --user)"
 else
   echo "  ! systemd --user session not active right now. Start manually later with:"
   echo "    systemctl --user enable --now tokengoblin.service"

@@ -98,6 +98,26 @@
   spacing: 8px;
 }
 
+.tg-title-box {
+  spacing: 6px;
+}
+
+.tg-gap-xs {
+  spacing: 3px;
+}
+
+.tg-gap-sm {
+  spacing: 5px;
+}
+
+.tg-gap-md {
+  spacing: 7px;
+}
+
+.tg-gap-lg {
+  spacing: 9px;
+}
+
 .tg-title {
   font-size: 1.05em;
   font-weight: 700;
