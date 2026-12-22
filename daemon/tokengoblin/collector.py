@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from .adapters import (
+    AntigravityWatcher,
     CLIAgentsWatcher,
     ClaudeCodeWatcher,
     CodexCLIWatcher,
@@ -28,6 +29,7 @@ class Collector:
         self.db = db
         self.home = home
         self.watchers = [
+            AntigravityWatcher(),
             ClaudeCodeWatcher(),
             GeminiCLIWatcher(),
             CodexCLIWatcher(),

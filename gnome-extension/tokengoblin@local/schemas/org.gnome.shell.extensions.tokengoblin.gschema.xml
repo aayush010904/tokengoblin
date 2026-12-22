@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
   <schema id="org.gnome.shell.extensions.tokengoblin" path="/org/gnome/shell/extensions/tokengoblin/">
-    <!-- Panel placement & compatibility with Dash to Panel / Blur My Shell / Open Bar -->
+    <!-- Panel placement & compatibility with Blur My Shell / Dash to Panel / Open Bar -->
     <key name="panel-box" type="s">
       <default>'right'</default>
       <summary>Top panel area (left, center, right)</summary>
@@ -27,17 +27,33 @@
       <summary>Panel pill appearance: native (Blur My Shell friendly), glass, tinted</summary>
     </key>
 
-    <!-- Popover styling & Blur My Shell surface compatibility -->
+    <!-- Card UI Style Presets, Readability & Blur My Shell Surface Modes -->
+    <key name="ui-style" type="s">
+      <default>'adwaita-glass'</default>
+      <summary>Visual UI theme preset: adwaita-glass, goblin-neon, nordic-slate, minimal-mono</summary>
+    </key>
+    <key name="card-layout" type="s">
+      <default>'bento'</default>
+      <summary>Popover card layout preset: bento, compact, cockpit</summary>
+    </key>
     <key name="surface-mode" type="s">
       <default>'blur-native'</default>
       <summary>Popover card transparency: blur-native, frosted, solid</summary>
     </key>
+    <key name="text-contrast" type="s">
+      <default>'dark-crisp'</default>
+      <summary>Text contrast mode: dark-crisp (white text), high-contrast (pure white + bold borders), light-crisp (dark text)</summary>
+    </key>
+    <key name="font-scale" type="s">
+      <default>'normal'</default>
+      <summary>Popover font scale: sm, normal, lg, xl</summary>
+    </key>
     <key name="accent-color" type="s">
       <default>'goblin'</default>
-      <summary>Accent palette: goblin, blue, amber, orchid, coral</summary>
+      <summary>Accent palette: goblin, blue, cyan, amber, orchid, coral</summary>
     </key>
     <key name="popover-width" type="i">
-      <default>380</default>
+      <default>400</default>
       <summary>Width of dropdown popover in pixels</summary>
     </key>
     <key name="compact-density" type="b">

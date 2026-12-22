@@ -14,5 +14,5 @@
   "settings-schema": "org.gnome.shell.extensions.tokengoblin",
   "gettext-domain": "tokengoblin",
   "url": "https://github.com/aayush010904/tokengoblin",
-  "version": 2
+  "version": 3
 }

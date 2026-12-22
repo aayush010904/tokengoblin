@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="auto" data-accent="goblin" data-density="comfortable">
+<html lang="en" data-theme="dark" data-style="adwaita-glass" data-accent="goblin" data-density="comfortable" data-font="normal" data-radius="rounded" data-glow="on">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,178 +7,269 @@
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <style>
     :root {
-      --bg: #1e1e1e;
-      --surface: #282828;
-      --surface-alt: #222222;
-      --border: #3a3a3a;
-      --fg: #f3f3f3;
-      --muted: #a4a4a8;
+      --bg: #13161d;
+      --bg-grad-a: rgba(46, 194, 126, 0.14);
+      --bg-grad-b: rgba(53, 132, 228, 0.14);
+      --surface: rgba(28, 32, 42, 0.86);
+      --surface-alt: rgba(19, 22, 30, 0.82);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-hi: rgba(255, 255, 255, 0.22);
+      --fg: #f8fafc;
+      --muted: #b4bfd2;
       --accent: #2ec27e;
-      --accent-fg: #0b1b12;
-      --blue: #3584e4;
-      --green: #2ec27e;
-      --teal: #21a6a6;
-      --amber: #e5a50a;
-      --purple: #9141ac;
-      --red: #e01b24;
-      --radius: 14px;
-      --pad: 16px;
-      --shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      --accent-2: #3584e4;
+      --accent-fg: #05180f;
+      --blue: #4dabf7;
+      --green: #33d17a;
+      --teal: #20c997;
+      --amber: #fcc419;
+      --purple: #cc5de8;
+      --red: #ff5c5c;
+      --radius: 16px;
+      --pad: 18px;
+      --font-base: 14px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.34);
     }
+
+    /* Light Mode */
     @media (prefers-color-scheme: light) {
       :root[data-theme="auto"] {
-        --bg: #fafafa;
-        --surface: #ffffff;
-        --surface-alt: #f2f2f4;
-        --border: #dcdce0;
-        --fg: #1d1d20;
-        --muted: #5e5e66;
-        --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        --bg: #eef2f7;
+        --bg-grad-a: rgba(46, 194, 126, 0.10);
+        --bg-grad-b: rgba(53, 132, 228, 0.12);
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-alt: #f4f6fa;
+        --border: rgba(18, 26, 40, 0.11);
+        --border-hi: rgba(18, 26, 40, 0.22);
+        --fg: #111827;
+        --muted: #4b5565;
+        --shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
       }
     }
     :root[data-theme="light"] {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-alt: #f2f2f4;
-      --border: #dcdce0;
-      --fg: #1d1d20;
-      --muted: #5e5e66;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      --bg: #eef2f7;
+      --bg-grad-a: rgba(46, 194, 126, 0.10);
+      --bg-grad-b: rgba(53, 132, 228, 0.12);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-alt: #f4f6fa;
+      --border: rgba(18, 26, 40, 0.11);
+      --border-hi: rgba(18, 26, 40, 0.22);
+      --fg: #111827;
+      --muted: #4b5565;
+      --shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
     }
-    :root[data-accent="goblin"] { --accent: #2ec27e; --accent-fg: #081a10; }
-    :root[data-accent="blue"]   { --accent: #3584e4; --accent-fg: #ffffff; }
-    :root[data-accent="amber"]  { --accent: #e5a50a; --accent-fg: #1e1600; }
-    :root[data-accent="orchid"] { --accent: #c061cb; --accent-fg: #ffffff; }
-    :root[data-accent="coral"]  { --accent: #ff7800; --accent-fg: #ffffff; }
-    :root[data-density="compact"] { --pad: 11px; --radius: 10px; }
+
+    /* 4 UI Style Presets */
+    :root[data-style="goblin-neon"] {
+      --bg: #090e12;
+      --bg-grad-a: rgba(46, 194, 126, 0.22);
+      --bg-grad-b: rgba(0, 180, 216, 0.18);
+      --surface: rgba(13, 21, 27, 0.90);
+      --surface-alt: rgba(8, 14, 18, 0.92);
+      --border: rgba(51, 209, 122, 0.30);
+      --border-hi: rgba(87, 227, 137, 0.60);
+      --shadow: 0 0 28px rgba(46, 194, 126, 0.10), 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    :root[data-style="nordic-slate"] {
+      --bg: #1e2330;
+      --bg-grad-a: rgba(136, 192, 208, 0.16);
+      --bg-grad-b: rgba(129, 161, 193, 0.16);
+      --surface: rgba(46, 52, 68, 0.88);
+      --surface-alt: rgba(36, 41, 54, 0.86);
+      --border: rgba(136, 192, 208, 0.24);
+      --border-hi: rgba(136, 192, 208, 0.48);
+      --fg: #eceff4;
+      --muted: #c0cadb;
+    }
+    :root[data-style="minimal-mono"] {
+      --bg: #111113;
+      --bg-grad-a: transparent;
+      --bg-grad-b: transparent;
+      --surface: #18181b;
+      --surface-alt: #121215;
+      --border: rgba(255, 255, 255, 0.18);
+      --border-hi: rgba(255, 255, 255, 0.38);
+      --shadow: none;
+    }
+    :root[data-glow="off"] { --bg-grad-a: transparent; --bg-grad-b: transparent; }
+
+    /* 6 Accent Palettes */
+    :root[data-accent="goblin"] { --accent: #2ec27e; --accent-2: #3584e4; --accent-fg: #05180f; }
+    :root[data-accent="blue"]   { --accent: #3584e4; --accent-2: #00b4d8; --accent-fg: #ffffff; }
+    :root[data-accent="cyan"]   { --accent: #00b4d8; --accent-2: #33d17a; --accent-fg: #041820; }
+    :root[data-accent="amber"]  { --accent: #f5b700; --accent-2: #ff7800; --accent-fg: #1d1400; }
+    :root[data-accent="orchid"] { --accent: #c061cb; --accent-2: #4dabf7; --accent-fg: #ffffff; }
+    :root[data-accent="coral"]  { --accent: #ff7800; --accent-2: #fcc419; --accent-fg: #ffffff; }
+
+    /* Density, Font & Radius */
+    :root[data-density="compact"] { --pad: 12px; }
+    :root[data-font="sm"]     { --font-base: 13px; }
+    :root[data-font="normal"] { --font-base: 14px; }
+    :root[data-font="lg"]     { --font-base: 15.5px; }
+    :root[data-radius="sharp"]   { --radius: 7px; }
+    :root[data-radius="rounded"] { --radius: 15px; }
+    :root[data-radius="pill"]    { --radius: 22px; }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(620px 340px at 8% 0%, var(--bg-grad-a), transparent 70%),
+        radial-gradient(640px 360px at 94% 4%, var(--bg-grad-b), transparent 70%);
       color: var(--fg);
       font-family: Cantarell, Inter, system-ui, -apple-system, sans-serif;
-      font-size: 14px;
-      line-height: 1.45;
+      font-size: var(--font-base);
+      line-height: 1.48;
       -webkit-font-smoothing: antialiased;
     }
     .mono { font-family: "JetBrains Mono", "Adwaita Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 20px 36px; display: flex; flex-direction: column; gap: 16px; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 20px 22px 44px; display: flex; flex-direction: column; gap: 16px; }
 
-    /* Headerbar (Adwaita style) */
+    /* Top Header */
     header.topbar {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px 16px; box-shadow: var(--shadow);
+      background: var(--surface); backdrop-filter: blur(16px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 18px; box-shadow: var(--shadow);
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand img { width: 34px; height: 34px; border-radius: 9px; }
-    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--border-hi); object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; }
     .brand .sub { font-size: 12px; color: var(--muted); }
     .pill-status {
-      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
-      background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+      background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; font-weight: 600; color: var(--fg);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
-    .dot.warn { background: var(--amber); }
-    .dot.crit { background: var(--red); }
-    .dot.idle { background: var(--muted); opacity: 0.45; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; box-shadow: 0 0 8px var(--green); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .dot.crit { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .dot.idle { background: var(--muted); opacity: 0.45; box-shadow: none; }
 
     .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .seg {
       display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border);
-      border-radius: 9px; padding: 2px; gap: 2px;
+      border-radius: 10px; padding: 3px; gap: 2px;
     }
     .seg button, .btn {
       appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted);
-      padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
-      transition: background 120ms, color 120ms;
+      padding: 6px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all 140ms ease;
     }
+    .seg button:hover { color: var(--fg); }
     .seg button.active { background: var(--accent); color: var(--accent-fg); }
     .btn { background: var(--surface-alt); border-color: var(--border); color: var(--fg); }
     .btn:hover { border-color: var(--accent); }
     .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
+    /* Quick UI Preset Strip */
+    .preset-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 9px 14px;
+    }
+    .preset-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .preset-chip {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .preset-chip:hover { color: var(--fg); border-color: var(--border-hi); }
+    .preset-chip.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
     /* Grids & Cards */
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    @media (max-width: 960px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    @media (max-width: 980px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
     @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
 
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      background: var(--surface); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: var(--radius);
       padding: var(--pad); box-shadow: var(--shadow); min-width: 0;
+      position: relative; overflow: hidden;
     }
-    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .card-hd h2 { margin: 0; font-size: 14px; font-weight: 700; }
-    .muted { color: var(--muted); font-size: 12px; }
-    .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 2px; }
+    .kpi-card { border-top: 3px solid var(--kpi-bar, var(--accent)); }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 13px; flex-wrap: wrap; }
+    .card-hd h2 { margin: 0; font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .kpi-label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-val { font-size: 28px; font-weight: 800; letter-spacing: -0.025em; margin: 5px 0 4px; color: var(--fg); }
     .good { color: var(--green); }
+    .tag {
+      display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; background: color-mix(in srgb, var(--accent) 18%, transparent);
+      color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 36%, transparent);
+    }
 
     /* Progress Bars */
-    .bar-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .bar-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
     .bar-row:last-child { margin-bottom: 0; }
-    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
-    .track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
-    .fill { height: 100%; border-radius: 999px; transition: width 250ms ease; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 13px; gap: 8px; }
+    .track { width: 100%; height: 9px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 280ms ease; }
 
-    /* Stacked Token Legend */
-    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
-    .legend span { display: inline-flex; align-items: center; gap: 5px; }
-    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+    /* Charts Layout */
+    .chart-split { display: grid; grid-template-columns: 1fr 165px; gap: 14px; align-items: center; }
+    @media (max-width: 720px) { .chart-split { grid-template-columns: 1fr; } }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
     /* Table */
     .tbl-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); }
-    td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    th { text-align: left; color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 700; padding: 9px 7px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px 7px; border-bottom: 1px solid var(--border); }
     tr:last-child td { border-bottom: none; }
     .num { text-align: right; }
+    .mini-bar { height: 4px; border-radius: 99px; background: var(--surface-alt); margin-top: 5px; overflow: hidden; }
+    .mini-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
 
     /* Heatmap */
-    .heatmap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
-    .hm-cell { aspect-ratio: 1 / 1; border-radius: 3px; background: var(--surface-alt); border: 1px solid var(--border); }
-    .hm-1 { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-    .hm-2 { background: color-mix(in srgb, var(--accent) 55%, transparent); }
-    .hm-3 { background: color-mix(in srgb, var(--accent) 80%, transparent); }
-    .hm-4 { background: var(--accent); }
+    .heatmap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; }
+    .hm-cell { aspect-ratio: 1 / 1; border-radius: 4px; background: var(--surface-alt); border: 1px solid var(--border); }
+    .hm-1 { background: color-mix(in srgb, var(--accent) 32%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+    .hm-2 { background: color-mix(in srgb, var(--accent) 58%, transparent); border-color: color-mix(in srgb, var(--accent) 68%, transparent); }
+    .hm-3 { background: color-mix(in srgb, var(--accent) 82%, transparent); border-color: var(--accent); }
+    .hm-4 { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 55%, transparent); }
 
-    /* Sessions & Connectors */
+    /* List Items & Code */
     .list-item {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 11px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+      padding: 10px 12px; border-radius: 11px; background: var(--surface-alt); border: 1px solid var(--border);
       margin-bottom: 8px;
     }
     .list-item:last-child { margin-bottom: 0; }
     .codebox {
       font-family: "JetBrains Mono", monospace; font-size: 12px; background: var(--surface-alt);
-      border: 1px solid var(--border); border-radius: 9px; padding: 10px; overflow-x: auto; color: var(--muted);
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; overflow-x: auto; color: var(--fg);
       white-space: pre;
     }
 
     /* Customization Drawer */
     .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none;
-      align-items: center; justify-content: flex-end; z-index: 40;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.62); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: flex-end; z-index: 40;
     }
     .drawer-backdrop.open { display: flex; }
     .drawer {
-      width: min(460px, 100vw); height: 100%; overflow-y: auto;
-      background: var(--surface); border-left: 1px solid var(--border); padding: 18px;
+      width: min(470px, 100vw); height: 100%; overflow-y: auto;
+      background: var(--bg); border-left: 1px solid var(--border-hi); padding: 20px;
       display: flex; flex-direction: column; gap: 14px;
     }
-    .field { display: flex; flex-direction: column; gap: 5px; }
-    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
     .field input, .field select {
-      background: var(--surface-alt); color: var(--fg); border: 1px solid var(--border);
-      border-radius: 8px; padding: 7px 10px; font-size: 13px;
+      background: var(--surface); color: var(--fg); border: 1px solid var(--border-hi);
+      border-radius: 9px; padding: 8px 11px; font-size: 13px;
     }
-    .swatches { display: flex; gap: 8px; }
-    .accent-btn {
-      width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
-    }
-    .accent-btn.active { border-color: var(--fg); transform: scale(1.1); }
+    .swatches { display: flex; gap: 9px; flex-wrap: wrap; }
+    .accent-btn { width: 30px; height: 30px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: transform 120ms; }
+    .accent-btn.active { border-color: var(--fg); transform: scale(1.14); }
     .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .hidden { display: none !important; }
   </style>
@@ -188,7 +279,7 @@
     <!-- Top Header -->
     <header class="topbar">
       <div class="brand">
-        <img src="/logo.svg" alt="TokenGoblin logo" />
+        <img src="/logo.jpg" onerror="this.src='/logo.svg'" alt="TokenGoblin mascot" />
         <div>
           <h1>TokenGoblin</h1>
           <div class="sub">Watching your AI agents eat your context window</div>
@@ -209,44 +300,81 @@
           <button data-cur="INR">INR</button>
           <button data-cur="EUR">EUR</button>
         </div>
-        <button class="btn" id="btn-scan" title="Rescan agent logs now">Rescan</button>
+        <button class="btn" id="btn-scan" title="Rescan Antigravity & agent logs now">↻ Rescan</button>
         <button class="btn" id="btn-export">Export CSV</button>
-        <button class="btn primary" id="btn-customize">Customize</button>
+        <button class="btn primary" id="btn-customize">Customize UI</button>
       </div>
     </header>
 
+    <!-- One-Click UI Style & Theme Switcher Bar -->
+    <div class="preset-strip">
+      <div class="preset-pills" id="style-pills">
+        <span class="muted" style="font-weight:700;margin-right:4px;">UI Style:</span>
+        <button class="preset-chip active" data-style="adwaita-glass">Adwaita Glass</button>
+        <button class="preset-chip" data-style="goblin-neon">Goblin Neon</button>
+        <button class="preset-chip" data-style="nordic-slate">Nordic Slate</button>
+        <button class="preset-chip" data-style="minimal-mono">Minimal Mono</button>
+      </div>
+      <div class="swatches" id="top-accents">
+        <button class="accent-btn" data-accent="goblin" style="background:#2ec27e;width:20px;height:20px;" title="Goblin Emerald"></button>
+        <button class="accent-btn" data-accent="blue" style="background:#3584e4;width:20px;height:20px;" title="GNOME Blue"></button>
+        <button class="accent-btn" data-accent="cyan" style="background:#00b4d8;width:20px;height:20px;" title="Electric Cyan"></button>
+        <button class="accent-btn" data-accent="amber" style="background:#f5b700;width:20px;height:20px;" title="Amber Gold"></button>
+        <button class="accent-btn" data-accent="orchid" style="background:#c061cb;width:20px;height:20px;" title="Orchid Purple"></button>
+        <button class="accent-btn" data-accent="coral" style="background:#ff7800;width:20px;height:20px;" title="Coral Orange"></button>
+      </div>
+    </div>
+
     <!-- KPI Strip -->
     <section class="grid-4">
-      <div class="card">
-        <div class="muted">Total Tokens</div>
+      <div class="card kpi-card" style="--kpi-bar: var(--blue);">
+        <div class="kpi-top">
+          <span class="kpi-label">Total Tokens</span>
+          <span class="tag mono" id="kpi-calls">0 calls</span>
+        </div>
         <div class="kpi-val mono" id="kpi-tokens">0</div>
-        <div class="muted" id="kpi-tokens-sub">In 0 · Out 0 · Cache 0</div>
+        <div class="muted mono" id="kpi-tokens-sub">In 0 · Out 0 · Cache 0</div>
       </div>
-      <div class="card">
-        <div class="muted">Est. Cost / API-Equiv Value</div>
+
+      <div class="card kpi-card" style="--kpi-bar: var(--accent);">
+        <div class="kpi-top">
+          <span class="kpi-label">API-Equiv Value</span>
+          <span class="tag" id="billing-mode-label">hybrid</span>
+        </div>
         <div class="kpi-val mono" id="kpi-cost">$0.00</div>
-        <div class="muted" id="kpi-cost-sub">API $0.00 · Plan Equiv $0.00</div>
+        <div class="muted mono" id="kpi-cost-sub">API $0.00 · Plan Equiv $0.00</div>
       </div>
-      <div class="card">
-        <div class="muted">Prompt Cache Efficiency</div>
+
+      <div class="card kpi-card" style="--kpi-bar: var(--teal);">
+        <div class="kpi-top">
+          <span class="kpi-label">Prompt Cache Hit</span>
+          <span class="tag good">Savings</span>
+        </div>
         <div class="kpi-val mono good" id="kpi-cache">0%</div>
-        <div class="muted" id="kpi-saved">Saved $0.00 via cache</div>
+        <div class="muted mono" id="kpi-saved">Saved $0.00 via cache</div>
       </div>
-      <div class="card">
-        <div class="muted">Live Burn Rate (5m avg)</div>
+
+      <div class="card kpi-card" style="--kpi-bar: var(--amber);">
+        <div class="kpi-top">
+          <span class="kpi-label">Live Burn Rate</span>
+          <span class="tag">5m avg</span>
+        </div>
         <div class="kpi-val mono" id="kpi-burn">0/m</div>
-        <div class="muted" id="kpi-burn-sub">$0.00/hr · 0 active sessions</div>
+        <div class="muted mono" id="kpi-burn-sub">$0.00/hr · 0 active sessions</div>
       </div>
     </section>
 
-    <!-- Timeline + Quotas/Budgets -->
+    <!-- Timeline + Donut + Quotas -->
     <section class="grid-3">
       <div class="card">
         <div class="card-hd">
-          <h2>Token Usage Timeline</h2>
+          <h2>Token Usage &amp; Mix</h2>
           <span class="muted mono" id="chart-hover">Hover a bar to inspect</span>
         </div>
-        <div id="timeline-svg" style="overflow-x:auto;"></div>
+        <div class="chart-split">
+          <div id="timeline-svg" style="overflow-x:auto;"></div>
+          <div id="donut-svg" style="display:flex;flex-direction:column;align-items:center;gap:6px;"></div>
+        </div>
         <div class="legend">
           <span><i class="swatch" style="background:var(--blue)"></i>Input</span>
           <span><i class="swatch" style="background:var(--green)"></i>Output</span>
@@ -259,7 +387,7 @@
       <div class="card" id="card-quotas">
         <div class="card-hd">
           <h2>Budgets &amp; Rolling Quotas</h2>
-          <span class="muted" id="billing-mode-label">Hybrid</span>
+          <span class="muted">Live limits</span>
         </div>
         <div id="quotas-list"></div>
       </div>
@@ -274,7 +402,7 @@
             <button data-slice="model">By Model</button>
             <button data-slice="project">By Project (Git)</button>
           </div>
-          <span class="muted" id="slice-count">0 entries</span>
+          <span class="muted mono" id="slice-count">0 entries</span>
         </div>
         <div class="tbl-wrap">
           <table>
@@ -293,7 +421,7 @@
         </div>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; flex-direction:column; gap:15px;">
         <div class="card" id="card-heatmap">
           <div class="card-hd">
             <h2>12-Week Activity</h2>
@@ -317,7 +445,7 @@
       <div class="card">
         <div class="card-hd">
           <h2>Built-In Passive Watchers</h2>
-          <span class="muted">Zero-config incremental log scanning</span>
+          <span class="muted">Read-only WAL &amp; incremental scanning</span>
         </div>
         <div id="watchers-list"></div>
       </div>
@@ -327,7 +455,7 @@
           <h2>Connect Any Other Coding Agent</h2>
           <button class="btn" id="btn-proxy-toggle">Proxy: OFF</button>
         </div>
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; flex-direction:column; gap:11px;">
           <div>
             <div class="muted" style="margin-bottom:4px;">1. OpenTelemetry OTLP/HTTP (Claude Code, Gemini CLI, Codex, custom OTel):</div>
             <div class="codebox" id="otlp-snippet">export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:18432</div>
@@ -337,12 +465,13 @@
             <div class="codebox" id="plugins-snippet">~/.config/tokengoblin/adapters/*.py  |  *.json</div>
           </div>
           <div id="proxy-box" class="hidden">
-            <div class="muted" style="margin-bottom:4px;">3. Local Reverse Proxy (opt-in — captures any opaque tool):</div>
+            <div class="muted" style="margin-bottom:4px;">3. Opt-In Local Reverse Proxy (captures any closed-source agent):</div>
             <div class="codebox" id="proxy-snippet"></div>
           </div>
           <div>
-            <div class="muted" style="margin-bottom:4px;">4. One-line CLI or JSON Webhook:</div>
-            <div class="codebox">tokengoblin log --agent my-agent --model gpt-5 --input 1500 --output 400</div>
+            <div class="muted" style="margin-bottom:4px;">4. Diagnose paths or log from any script:</div>
+            <div class="codebox">tokengoblin doctor
+tokengoblin log --agent my-agent --model gpt-5 --input 1500 --output 400</div>
           </div>
         </div>
       </div>
@@ -353,36 +482,67 @@
   <div class="drawer-backdrop" id="drawer-backdrop">
     <div class="drawer">
       <div class="row-between">
-        <h2 style="margin:0; font-size:16px;">Customize TokenGoblin</h2>
+        <h2 style="margin:0; font-size:17px;">Customize Dashboard</h2>
         <button class="btn" id="btn-close-drawer">Close</button>
       </div>
 
       <div class="field">
-        <label>Appearance Theme</label>
-        <select id="cfg-theme">
-          <option value="auto">Auto (Follow GNOME System)</option>
-          <option value="dark">Adwaita Dark</option>
-          <option value="light">Adwaita Light</option>
+        <label>UI Style Preset</label>
+        <select id="cfg-style">
+          <option value="adwaita-glass">Adwaita Glass (Luminous GNOME Glass)</option>
+          <option value="goblin-neon">Goblin Neon (Cyber-Emerald HUD)</option>
+          <option value="nordic-slate">Nordic Slate (Indigo &amp; Ice-Blue)</option>
+          <option value="minimal-mono">Minimal Mono (Sharp High-Contrast)</option>
         </select>
       </div>
 
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Color Scheme</label>
+          <select id="cfg-theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+            <option value="auto">Auto (System)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Font Size</label>
+          <select id="cfg-font">
+            <option value="sm">Small (13px)</option>
+            <option value="normal">Normal (14px)</option>
+            <option value="lg">Large (15.5px)</option>
+          </select>
+        </div>
+      </div>
+
       <div class="field">
-        <label>Accent Color</label>
+        <label>Accent Palette</label>
         <div class="swatches" id="accent-swatches">
           <button class="accent-btn" data-accent="goblin" style="background:#2ec27e" title="Goblin Emerald"></button>
           <button class="accent-btn" data-accent="blue" style="background:#3584e4" title="GNOME Blue"></button>
-          <button class="accent-btn" data-accent="amber" style="background:#e5a50a" title="Amber Gold"></button>
+          <button class="accent-btn" data-accent="cyan" style="background:#00b4d8" title="Electric Cyan"></button>
+          <button class="accent-btn" data-accent="amber" style="background:#f5b700" title="Amber Gold"></button>
           <button class="accent-btn" data-accent="orchid" style="background:#c061cb" title="Orchid Purple"></button>
           <button class="accent-btn" data-accent="coral" style="background:#ff7800" title="Coral Orange"></button>
         </div>
       </div>
 
-      <div class="field">
-        <label>Layout Density</label>
-        <select id="cfg-density">
-          <option value="comfortable">Comfortable</option>
-          <option value="compact">Compact</option>
-        </select>
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Card Corner Style</label>
+          <select id="cfg-radius">
+            <option value="sharp">Sharp</option>
+            <option value="rounded">Rounded (Adwaita)</option>
+            <option value="pill">Extra Rounded</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Layout Density</label>
+          <select id="cfg-density">
+            <option value="comfortable">Comfortable</option>
+            <option value="compact">Compact</option>
+          </select>
+        </div>
       </div>
 
       <div class="field">
@@ -417,23 +577,24 @@
       </div>
 
       <div class="field">
-        <label>Visible Dashboard Cards</label>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="cfg-show-heatmap" /> Show 12-Week Activity Heatmap</label>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="cfg-show-quotas" /> Show Budgets &amp; Rolling Quotas</label>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="cfg-show-sessions" /> Show Live Active Sessions</label>
+        <label>Visual Effects &amp; Cards</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--fg);"><input type="checkbox" id="cfg-glow" /> Ambient Background Glow</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--fg);"><input type="checkbox" id="cfg-show-heatmap" /> Show 12-Week Activity Heatmap</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--fg);"><input type="checkbox" id="cfg-show-quotas" /> Show Budgets &amp; Rolling Quotas</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--fg);"><input type="checkbox" id="cfg-show-sessions" /> Show Live Active Sessions</label>
       </div>
 
       <div class="field">
         <label>Custom Model Pricing Override ($ / 1M tokens)</label>
         <div class="grid-2" style="gap:8px;">
-          <input type="text" id="cfg-price-model" placeholder="e.g. my-local-model" />
+          <input type="text" id="cfg-price-model" placeholder="e.g. gemini-4-argon" />
           <input type="number" step="0.1" id="cfg-price-in" placeholder="Input $/1M" />
         </div>
         <input type="number" step="0.1" id="cfg-price-out" placeholder="Output $/1M" />
       </div>
 
       <div class="row-between" style="margin-top:8px;">
-        <a class="btn" id="btn-export-json" href="/api/export?range=30d&format=json">Download JSON</a>
+        <a class="btn" href="/api/export?range=30d&format=json">Download JSON</a>
         <button class="btn primary" id="btn-save-cfg">Save Changes</button>
       </div>
     </div>

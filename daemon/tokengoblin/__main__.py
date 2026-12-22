@@ -209,6 +209,33 @@ def cmd_open(_args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_doctor(_args: argparse.Namespace) -> int:
+    cfg = load_config()
+    db = TokenDB()
+    c = Collector(db)
+    print(f"⚡ {APP_NAME} v{__version__} Doctor Diagnostics")
+    print(f"  Config: {cfg['host']}:{cfg['port']} | Currency: {cfg['currency']} | Style: {cfg.get('ui', {}).get('style_preset', 'adwaita-glass')}")
+    health = _api_request("GET", "/api/health")
+    print(f"  Daemon: {'RUNNING' if (health and health.get('ok')) else 'OFFLINE'}")
+    print("  Watchers:")
+    for st in c.watcher_statuses():
+        state = "DETECTED" if st["detected"] else "not found"
+        paths = ", ".join(st.get("paths", [])[:2]) or "-"
+        print(f"    • {st['name']:<46} [{state}]  {paths}")
+    added = c.scan_once()
+    all_sum = db.get_summary("all", cfg)
+    today_sum = db.get_summary("today", cfg)
+    print(f"  Manual scan inserted: {added} new event(s)")
+    print(f"  Today total:  {_fmt_tok(today_sum['totals']['total_tokens'])} tokens ({len(today_sum['by_agent'])} agent(s))")
+    print(f"  All-time:     {_fmt_tok(all_sum['totals']['total_tokens'])} tokens across {all_sum['totals']['event_count']} call(s)")
+    if all_sum["by_agent"]:
+        print("  Detected agents (all-time):")
+        for a in all_sum["by_agent"]:
+            print(f"    - {a['name']:<22} {_fmt_tok(a['total_tokens']):>9} tok   {a['requests']} calls")
+    db.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="tokengoblin", description=f"{APP_NAME} — {TAGLINE}")
     parser.add_argument("--version", action="version", version=f"{APP_NAME} {__version__}")
@@ -220,6 +247,9 @@ def main(argv: list[str] | None = None) -> int:
 
     p_status = sub.add_parser("status", help="Check daemon health and today's totals")
     p_status.set_defaults(func=cmd_status)
+
+    p_doc = sub.add_parser("doctor", help="Diagnose detected Antigravity/IDE/CLI paths and run a test scan")
+    p_doc.set_defaults(func=cmd_doctor)
 
     p_sum = sub.add_parser("summary", help="Show token & cost breakdown")
     p_sum.add_argument("--range", default="today", choices=["today", "5h", "24h", "7d", "30d", "month", "all"])

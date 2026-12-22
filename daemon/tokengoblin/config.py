@@ -79,7 +79,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         {
             "id": "gemini_daily",
             "label": "Gemini / Antigravity Daily",
-            "agents": ["gemini-cli", "antigravity", "vscode-gemini"],
+            "agents": ["gemini-cli", "antigravity", "antigravity-cli", "antigravity-insiders", "antigravity-acp", "vscode-gemini"],
             "window_hours": 24,
             "token_limit": 500000,
             "enabled": True,
@@ -95,14 +95,19 @@ DEFAULT_CONFIG: dict[str, Any] = {
     ],
     "ui": {
         "theme": "auto",  # auto | dark | light
-        "accent": "goblin",  # goblin | blue | amber | orchid | coral
+        "style_preset": "adwaita-glass",  # adwaita-glass | goblin-neon | nordic-slate | minimal-mono
+        "accent": "goblin",  # goblin | blue | cyan | amber | orchid | coral
         "density": "comfortable",  # comfortable | compact
+        "font_scale": "normal",  # sm | normal | lg
+        "card_radius": "rounded",  # sharp | rounded | pill
+        "enable_glow": True,
         "show_heatmap": True,
         "show_quotas": True,
         "show_sessions": True,
         "default_range": "today",
     },
     "watchers": {
+        "antigravity": True,
         "claude_code": True,
         "gemini_cli": True,
         "codex_cli": True,

@@ -1,9 +1,11 @@
 /**
- * TokenGoblin GNOME Shell Extension (GNOME 45–50 ESM)
+ * TokenGoblin GNOME Shell Extension (GNOME 45–51 ESM)
  *
- * Designed for 100% compatibility with Blur My Shell, Open Bar, Dash to Panel,
- * Wayland & X11. Polls local tokengoblind over Soup 3.0 asynchronously without
- * ever blocking the GNOME Shell compositor thread.
+ * - Mounted in PopupMenuSection (zero non-reactive PopupBaseMenuItem dimming!)
+ * - 100% compatible with Blur My Shell, Open Bar, Dash to Panel, Tiling Shell
+ * - 4 UI Style Presets (Adwaita Glass, Goblin Neon, Nordic Slate, Minimal Mono)
+ * - 3 Card Layouts (Bento, Compact, Cockpit) + High-Contrast & Font Scaling
+ * - Async Soup 3.0 polling (never blocks GNOME Shell compositor)
  */
 
 import Clutter from 'gi://Clutter';
@@ -18,7 +20,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
-/** Cross-version vertical BoxLayout helper (avoids GNOME 48+ deprecation warnings). */
+/** Cross-version vertical BoxLayout helper (GNOME 51 removed St.BoxLayout:vertical). */
 function createVBox(props = {}) {
     if (Clutter.Orientation && Clutter.Orientation.VERTICAL !== undefined) {
         return new St.BoxLayout({
@@ -63,7 +65,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         this._lastData = null;
         this._online = false;
 
-        // --- Panel Button Contents (Blur My Shell Safe: transparent outer PanelMenu.Button) ---
+        // --- Panel Button (Blur My Shell safe: transparent outer PanelMenu.Button) ---
         this._pillBox = new St.BoxLayout({
             style_class: 'tg-panel-box',
             y_align: Clutter.ActorAlign.CENTER,
@@ -75,7 +77,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         });
         this._icon = new St.Icon({
             style_class: 'system-status-icon',
-            icon_size: 15,
+            icon_size: 16,
             y_align: Clutter.ActorAlign.CENTER,
         });
         this._label = new St.Label({
@@ -89,17 +91,14 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         this._pillBox.add_child(this._label);
         this.add_child(this._pillBox);
 
-        // --- Dropdown Popover Contents ---
-        this._menuItem = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false,
-        });
+        // --- Dropdown Popover (PopupMenuSection avoids GNOME's insensitive dimming!) ---
+        this._section = new PopupMenu.PopupMenuSection();
         this._popoverRoot = createVBox({
             style_class: 'tg-popover',
             x_expand: true,
         });
-        this._menuItem.add_child(this._popoverRoot);
-        this.menu.addMenuItem(this._menuItem);
+        this._section.actor.add_child(this._popoverRoot);
+        this.menu.addMenuItem(this._section);
 
         this._applyVisualSettings();
         this._renderPopover();
@@ -113,8 +112,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         };
         const file = iconMap[name];
         if (!file) return null;
-        const fullPath = `${this._ext.path}/icons/${file}`;
-        return Gio.icon_new_for_string(fullPath);
+        return Gio.icon_new_for_string(`${this._ext.path}/icons/${file}`);
     }
 
     _applyVisualSettings() {
@@ -131,13 +129,23 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         this._dot.visible = this._settings.get_boolean('show-status-dot');
 
+        const uiStyle = this._settings.get_string('ui-style') || 'adwaita-glass';
         const surface = this._settings.get_string('surface-mode') || 'blur-native';
+        const contrast = this._settings.get_string('text-contrast') || 'dark-crisp';
+        const fontScale = this._settings.get_string('font-scale') || 'normal';
         const accent = this._settings.get_string('accent-color') || 'goblin';
         const compact = this._settings.get_boolean('compact-density');
-        const width = Math.max(300, Math.min(520, this._settings.get_int('popover-width') || 380));
+        const width = Math.max(320, Math.min(540, this._settings.get_int('popover-width') || 400));
 
-        this._popoverRoot.style_class =
-            `tg-popover ${compact ? 'tg-popover-compact' : ''} tg-surface-${surface} tg-accent-${accent}`;
+        this._popoverRoot.style_class = [
+            'tg-popover',
+            compact ? 'tg-popover-compact' : '',
+            `tg-style-${uiStyle}`,
+            `tg-surface-${surface}`,
+            `tg-contrast-${contrast}`,
+            `tg-font-${fontScale}`,
+            `tg-accent-${accent}`,
+        ].filter(Boolean).join(' ');
         this._popoverRoot.style = `width: ${width}px;`;
     }
 
@@ -198,17 +206,24 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
     _renderPopover() {
         this._popoverRoot.destroy_all_children();
+        const layout = this._settings.get_string('card-layout') || 'bento';
 
-        // 1. Header row (Brand + Burn badge + Range switcher)
+        // 1. Header Bar (Goblin icon + Brand + Burn Badge + Timeframe Pills + Manual Rescan)
         const header = new St.BoxLayout({style_class: 'tg-header', x_expand: true});
         const titleBox = new St.BoxLayout({style_class: 'tg-title-box', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
-        titleBox.add_child(new St.Label({text: 'TokenGoblin', style_class: 'tg-title'}));
+        titleBox.add_child(new St.Icon({
+            gicon: this._resolveIcon('goblin'),
+            icon_size: 18,
+            style_class: 'system-status-icon',
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+        titleBox.add_child(new St.Label({text: 'TokenGoblin', style_class: 'tg-title', y_align: Clutter.ActorAlign.CENTER}));
 
         if (this._online && this._lastData && this._settings.get_boolean('show-burn-rate')) {
             const tpm = (this._lastData.burn_rate && this._lastData.burn_rate.tokens_per_min) || 0;
             titleBox.add_child(new St.Label({
                 text: `${fmtTokens(tpm)}/m`,
-                style_class: 'tg-badge',
+                style_class: tpm > 0 ? 'tg-badge-good' : 'tg-badge',
                 y_align: Clutter.ActorAlign.CENTER,
             }));
         }
@@ -228,6 +243,15 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             rangeBox.add_child(btn);
         }
         header.add_child(rangeBox);
+
+        const scanBtn = new St.Button({
+            label: '↻',
+            style_class: 'tg-icon-btn',
+            can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        scanBtn.connect('clicked', () => this._ext.triggerRescan(this._range));
+        header.add_child(scanBtn);
         this._popoverRoot.add_child(header);
 
         // 2. Offline recovery state
@@ -238,7 +262,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                 style_class: 'tg-agent-name',
             }));
             card.add_child(new St.Label({
-                text: `Listening expected at 127.0.0.1:${this._settings.get_int('daemon-port')}. Start the user service below.`,
+                text: `Expected on 127.0.0.1:${this._settings.get_int('daemon-port')}. Start the user service below.`,
                 style_class: 'tg-muted',
             }));
             const startBtn = new St.Button({
@@ -261,38 +285,57 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         const d = this._lastData;
         const tot = d.totals || {};
         const cur = d.currency || {symbol: '$', rate: 1};
+        const widthPx = Math.max(250, (this._settings.get_int('popover-width') || 400) - 56);
 
-        // 3. Hero KPI Card + Stacked Token Split Bar
-        const heroCard = createVBox({style_class: 'tg-card tg-gap-md'});
-        const heroRow = new St.BoxLayout({x_expand: true});
-        const leftCol = createVBox({x_expand: true});
-        leftCol.add_child(new St.Label({
-            text: `${Number(tot.total_tokens || 0).toLocaleString()} tok`,
-            style_class: 'tg-hero-tokens',
-        }));
-        leftCol.add_child(new St.Label({
-            text: `Cache hit ${tot.cache_hit_pct || 0}% · Saved ${fmtMoney(tot.cache_saved_usd, cur)}`,
-            style_class: 'tg-muted',
-        }));
+        // 3. Hero Card (Bento 2-tile, Compact Strip, or Detailed Cockpit)
+        const heroCard = createVBox({style_class: 'tg-card tg-hero-card tg-gap-md'});
+        if (layout === 'compact') {
+            const row = new St.BoxLayout({x_expand: true});
+            row.add_child(new St.Label({
+                text: `${fmtTokens(tot.total_tokens)} tok`,
+                style_class: 'tg-hero-tokens',
+                x_expand: true,
+            }));
+            row.add_child(new St.Label({
+                text: `${fmtMoney(tot.cost_usd, cur)}  ·  ${tot.cache_hit_pct || 0}% cache`,
+                style_class: 'tg-hero-cost',
+                y_align: Clutter.ActorAlign.CENTER,
+            }));
+            heroCard.add_child(row);
+        } else {
+            // Bento & Cockpit 2-column vibrant stat tiles
+            const bentoRow = new St.BoxLayout({style_class: 'tg-bento-row', x_expand: true});
 
-        const rightCol = createVBox({x_align: Clutter.ActorAlign.END});
-        rightCol.add_child(new St.Label({
-            text: fmtMoney(tot.cost_usd, cur),
-            style_class: 'tg-hero-cost',
-            x_align: Clutter.ActorAlign.END,
-        }));
-        rightCol.add_child(new St.Label({
-            text: 'API-equiv value',
-            style_class: 'tg-muted',
-            x_align: Clutter.ActorAlign.END,
-        }));
-        heroRow.add_child(leftCol);
-        heroRow.add_child(rightCol);
-        heroCard.add_child(heroRow);
+            const tokTile = createVBox({style_class: 'tg-tile tg-gap-xs', x_expand: true});
+            tokTile.add_child(new St.Label({text: 'TOTAL TOKENS', style_class: 'tg-tile-lbl'}));
+            tokTile.add_child(new St.Label({
+                text: Number(tot.total_tokens || 0).toLocaleString(),
+                style_class: 'tg-tile-val',
+            }));
+            tokTile.add_child(new St.Label({
+                text: `Cache hit ${tot.cache_hit_pct || 0}%`,
+                style_class: 'tg-badge-good',
+                x_align: Clutter.ActorAlign.START,
+            }));
+
+            const costTile = createVBox({style_class: 'tg-tile tg-gap-xs', x_expand: true});
+            costTile.add_child(new St.Label({text: 'API-EQUIV VALUE', style_class: 'tg-tile-lbl'}));
+            costTile.add_child(new St.Label({
+                text: fmtMoney(tot.cost_usd, cur),
+                style_class: 'tg-tile-val',
+            }));
+            costTile.add_child(new St.Label({
+                text: `Saved ${fmtMoney(tot.cache_saved_usd, cur)} via cache`,
+                style_class: 'tg-muted',
+            }));
+
+            bentoRow.add_child(tokTile);
+            bentoRow.add_child(costTile);
+            heroCard.add_child(bentoRow);
+        }
 
         if (this._settings.get_boolean('show-token-bar')) {
             const totalTok = Math.max(1, Number(tot.total_tokens || 0));
-            const widthPx = Math.max(240, (this._settings.get_int('popover-width') || 380) - 54);
             const bar = new St.BoxLayout({style_class: 'tg-split-track', x_expand: true});
             const segs = [
                 [tot.input_tokens || 0, 'tg-seg-in'],
@@ -303,47 +346,68 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             ];
             for (const [val, cls] of segs) {
                 if (val <= 0) continue;
-                const segW = Math.max(4, Math.round((val / totalTok) * widthPx));
-                bar.add_child(new St.Widget({style_class: cls, style: `width: ${segW}px; height: 8px;`}));
+                const segW = Math.max(5, Math.round((val / totalTok) * widthPx));
+                bar.add_child(new St.Widget({style_class: cls, style: `width: ${segW}px; height: 9px;`}));
             }
             heroCard.add_child(bar);
-            heroCard.add_child(new St.Label({
-                text: `In ${fmtTokens(tot.input_tokens)} · Out ${fmtTokens(tot.output_tokens)} · Cache ${fmtTokens((tot.cache_read_tokens || 0) + (tot.cache_write_tokens || 0))} · Think ${fmtTokens(tot.reasoning_tokens)}`,
-                style_class: 'tg-muted tg-mono',
-            }));
+
+            const chips = new St.BoxLayout({style_class: 'tg-chips-row', x_expand: true});
+            chips.add_child(new St.Label({text: `In ${fmtTokens(tot.input_tokens)}`, style_class: 'tg-chip tg-chip-in'}));
+            chips.add_child(new St.Label({text: `Out ${fmtTokens(tot.output_tokens)}`, style_class: 'tg-chip tg-chip-out'}));
+            chips.add_child(new St.Label({text: `Cache ${fmtTokens((tot.cache_read_tokens || 0) + (tot.cache_write_tokens || 0))}`, style_class: 'tg-chip tg-chip-cache'}));
+            if (layout === 'cockpit' || (tot.reasoning_tokens || 0) > 0) {
+                chips.add_child(new St.Label({text: `Think ${fmtTokens(tot.reasoning_tokens)}`, style_class: 'tg-chip tg-chip-think'}));
+            }
+            heroCard.add_child(chips);
         }
         this._popoverRoot.add_child(heroCard);
 
         // 4. Per-Agent Breakdown
         if (this._settings.get_boolean('show-agents')) {
             const agentsCard = createVBox({style_class: 'tg-card tg-gap-sm'});
-            agentsCard.add_child(new St.Label({text: 'Coding Agents', style_class: 'tg-muted'}));
+            const hdr = new St.BoxLayout({x_expand: true});
+            hdr.add_child(new St.Label({text: 'CODING AGENTS', style_class: 'tg-section-lbl', x_expand: true}));
+            const agentsAll = d.by_agent || [];
+            hdr.add_child(new St.Label({text: `${agentsAll.length} active`, style_class: 'tg-muted'}));
+            agentsCard.add_child(hdr);
+
             const maxA = Math.max(1, this._settings.get_int('max-agents') || 5);
-            const agents = (d.by_agent || []).slice(0, maxA);
+            const agents = agentsAll.slice(0, maxA);
             if (!agents.length) {
-                agentsCard.add_child(new St.Label({text: 'No agent activity yet in this window.', style_class: 'tg-muted'}));
+                agentsCard.add_child(new St.Label({
+                    text: 'No agent turns in this window yet — run `tokengoblin doctor` to verify paths.',
+                    style_class: 'tg-muted',
+                }));
             } else {
+                const topTok = Math.max(1, Number(agents[0].total_tokens || 1));
                 for (const a of agents) {
-                    const row = new St.BoxLayout({style_class: 'tg-agent-row', x_expand: true});
-                    const dot = new St.Widget({
+                    const rowWrap = createVBox({style_class: 'tg-agent-row tg-gap-xs'});
+                    const row = new St.BoxLayout({x_expand: true, style_class: 'tg-title-box'});
+                    row.add_child(new St.Widget({
                         style_class: `tg-dot ${a.active ? '' : 'tg-dot-idle'}`,
                         y_align: Clutter.ActorAlign.CENTER,
-                    });
-                    const nameLbl = new St.Label({
+                    }));
+                    row.add_child(new St.Label({
                         text: a.name,
                         style_class: 'tg-agent-name',
                         x_expand: true,
                         y_align: Clutter.ActorAlign.CENTER,
-                    });
-                    const metaLbl = new St.Label({
-                        text: `${fmtTokens(a.total_tokens)} · ${fmtMoney(a.cost_usd, cur)}`,
+                    }));
+                    const extra = layout === 'cockpit' ? ` (${a.cache_hit_pct || 0}% c)` : '';
+                    row.add_child(new St.Label({
+                        text: `${fmtTokens(a.total_tokens)} · ${fmtMoney(a.cost_usd, cur)}${extra}`,
                         style_class: 'tg-agent-meta',
                         y_align: Clutter.ActorAlign.CENTER,
-                    });
-                    row.add_child(dot);
-                    row.add_child(nameLbl);
-                    row.add_child(metaLbl);
-                    agentsCard.add_child(row);
+                    }));
+                    rowWrap.add_child(row);
+
+                    if (layout !== 'compact') {
+                        const shareTrack = new St.Bin({style_class: 'tg-prog-track', x_expand: true, x_align: Clutter.ActorAlign.START});
+                        const shareW = Math.max(6, Math.round((Number(a.total_tokens || 0) / topTok) * (widthPx - 14)));
+                        shareTrack.set_child(new St.Widget({style_class: 'tg-prog-fill', style: `width: ${shareW}px; height: 4px;`}));
+                        rowWrap.add_child(shareTrack);
+                    }
+                    agentsCard.add_child(rowWrap);
                 }
             }
             this._popoverRoot.add_child(agentsCard);
@@ -354,19 +418,17 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         const showQuotas = this._settings.get_boolean('show-quotas');
         if (showBudget || showQuotas) {
             const barsCard = createVBox({style_class: 'tg-card tg-gap-md'});
-            const barWidthPx = Math.max(240, (this._settings.get_int('popover-width') || 380) - 54);
-
             const addProgress = (title, rightText, pct) => {
                 const box = createVBox({style_class: 'tg-gap-xs'});
                 const hdr = new St.BoxLayout({x_expand: true});
-                hdr.add_child(new St.Label({text: title, style_class: 'tg-agent-name', x_expand: true}));
+                hdr.add_child(new St.Label({text: title, style_class: 'tg-bar-title', x_expand: true}));
                 hdr.add_child(new St.Label({text: rightText, style_class: 'tg-muted tg-mono'}));
                 box.add_child(hdr);
 
                 const track = new St.Bin({style_class: 'tg-prog-track', x_expand: true, x_align: Clutter.ActorAlign.START});
                 const clamped = Math.max(0, Math.min(100, Number(pct || 0)));
                 const fillCls = clamped >= 100 ? 'tg-prog-fill tg-prog-crit' : clamped >= 80 ? 'tg-prog-fill tg-prog-warn' : 'tg-prog-fill';
-                const fillW = clamped > 0 ? Math.max(4, Math.round((clamped / 100) * barWidthPx)) : 0;
+                const fillW = clamped > 0 ? Math.max(5, Math.round((clamped / 100) * widthPx)) : 0;
                 track.set_child(new St.Widget({style_class: fillCls, style: `width: ${fillW}px;`}));
                 box.add_child(track);
                 barsCard.add_child(box);
@@ -381,7 +443,8 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                 );
             }
             if (showQuotas && Array.isArray(d.quotas)) {
-                for (const q of d.quotas.slice(0, 3)) {
+                const limitQ = layout === 'compact' ? 1 : 3;
+                for (const q of d.quotas.slice(0, limitQ)) {
                     addProgress(
                         q.label,
                         `${Math.round(q.pct)}% · resets ${fmtDuration(q.resets_in_sec)}`,
@@ -413,7 +476,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         });
 
         const prefsBtn = new St.Button({
-            label: 'Preferences',
+            label: 'Customize',
             style_class: 'tg-btn-secondary',
         });
         prefsBtn.connect('clicked', () => {
@@ -443,7 +506,8 @@ export default class TokenGoblinExtension extends Extension {
 
         const visualKeys = [
             'pill-format', 'panel-icon', 'show-status-dot', 'panel-pill-style',
-            'surface-mode', 'accent-color', 'popover-width', 'compact-density',
+            'ui-style', 'card-layout', 'surface-mode', 'text-contrast', 'font-scale',
+            'accent-color', 'popover-width', 'compact-density',
             'show-token-bar', 'show-agents', 'max-agents', 'show-budget',
             'show-quotas', 'show-burn-rate',
         ];
@@ -507,6 +571,16 @@ export default class TokenGoblinExtension extends Extension {
         });
     }
 
+    triggerRescan(rangeOverride = null) {
+        if (!this._httpSession) return;
+        const port = this._settings.get_int('daemon-port') || 18432;
+        const msg = Soup.Message.new('POST', `http://127.0.0.1:${port}/api/scan`);
+        if (!msg) return;
+        this._httpSession.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, this._cancellable, () => {
+            this.triggerPoll(rangeOverride);
+        });
+    }
+
     triggerPoll(rangeOverride = null) {
         if (!this._httpSession || !this._indicator) return;
         const port = this._settings.get_int('daemon-port') || 18432;
@@ -552,7 +626,6 @@ export default class TokenGoblinExtension extends Extension {
             } catch (_e) { /* ignore */ }
         }
 
-        // Acknowledge so alerts are only shown once
         const port = this._settings.get_int('daemon-port') || 18432;
         const msg = Soup.Message.new('POST', `http://127.0.0.1:${port}/api/alerts/ack`);
         if (msg) {

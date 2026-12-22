@@ -8,13 +8,20 @@ from typing import Any
 # Users can override or add any model via config["pricing_overrides"].
 DEFAULT_MODEL_PRICING: dict[str, dict[str, float]] = {
     # Anthropic Claude family
+    "claude-opus-4-6": {"input": 15.0, "output": 75.0, "cache_read": 1.5, "cache_write": 18.75, "reasoning": 75.0},
+    "claude-sonnet-4-6": {"input": 3.0, "output": 15.0, "cache_read": 0.30, "cache_write": 3.75, "reasoning": 15.0},
     "claude-opus-4": {"input": 15.0, "output": 75.0, "cache_read": 1.5, "cache_write": 18.75, "reasoning": 75.0},
     "claude-sonnet-4": {"input": 3.0, "output": 15.0, "cache_read": 0.30, "cache_write": 3.75, "reasoning": 15.0},
     "claude-haiku-4": {"input": 0.80, "output": 4.0, "cache_read": 0.08, "cache_write": 1.0, "reasoning": 4.0},
     "claude-3-7-sonnet": {"input": 3.0, "output": 15.0, "cache_read": 0.30, "cache_write": 3.75, "reasoning": 15.0},
     "claude-3-5-sonnet": {"input": 3.0, "output": 15.0, "cache_read": 0.30, "cache_write": 3.75, "reasoning": 15.0},
     "claude-3-5-haiku": {"input": 0.80, "output": 4.0, "cache_read": 0.08, "cache_write": 1.0, "reasoning": 4.0},
-    # Google Gemini family
+    # Google Gemini & Antigravity frontier models
+    "gemini-4": {"input": 2.50, "output": 15.0, "cache_read": 0.25, "cache_write": 2.50, "reasoning": 15.0},
+    "gemini-3.8-flash": {"input": 0.30, "output": 2.50, "cache_read": 0.03, "cache_write": 0.30, "reasoning": 2.50},
+    "gemini-3.7-flash": {"input": 0.30, "output": 2.50, "cache_read": 0.03, "cache_write": 0.30, "reasoning": 2.50},
+    "gemini-3.5-flash": {"input": 0.25, "output": 2.00, "cache_read": 0.025, "cache_write": 0.25, "reasoning": 2.00},
+    "gemini-3.1-pro": {"input": 2.0, "output": 12.0, "cache_read": 0.20, "cache_write": 2.0, "reasoning": 12.0},
     "gemini-3-pro": {"input": 2.0, "output": 12.0, "cache_read": 0.20, "cache_write": 2.0, "reasoning": 12.0},
     "gemini-3-flash": {"input": 0.30, "output": 2.50, "cache_read": 0.03, "cache_write": 0.30, "reasoning": 2.50},
     "gemini-2.5-pro": {"input": 1.25, "output": 10.0, "cache_read": 0.3125, "cache_write": 1.25, "reasoning": 10.0},
@@ -52,7 +59,11 @@ def normalize_model_name(model: str) -> str:
     for prefix in ("anthropic/", "openai/", "google/", "openrouter/", "vertex/", "models/"):
         if name.startswith(prefix):
             name = name[len(prefix):]
-    return name
+    # Strip Antigravity/Claude thinking-effort suffixes like "-high", "-medium", "-low", " (high)"
+    for suffix in (" (high)", " (medium)", " (low)", "-high", "-medium", "-low", "-thinking"):
+        if name.endswith(suffix):
+            name = name[:-len(suffix)]
+    return name.strip()
 
 
 def lookup_rates(model: str, overrides: dict[str, dict[str, float]] | None = None) -> dict[str, float]:

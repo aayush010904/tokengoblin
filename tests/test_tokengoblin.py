@@ -349,6 +349,78 @@ class TokenGoblinTestSuite(unittest.TestCase):
         self.assertEqual(u["cache_read_tokens"], 300)
         self.assertEqual(u["reasoning_tokens"], 80)
 
+    def test_antigravity_sqlite_protobuf_watcher(self) -> None:
+        import sqlite3
+        from tokengoblin.adapters.antigravity import AntigravityWatcher
+
+        def enc_varint(v: int) -> bytes:
+            out = bytearray()
+            while True:
+                b = v & 0x7F
+                v >>= 7
+                if v:
+                    out.append(b | 0x80)
+                else:
+                    out.append(b)
+                    break
+            return bytes(out)
+
+        def f_varint(num: int, val: int) -> bytes:
+            return enc_varint((num << 3) | 0) + enc_varint(val)
+
+        def f_bytes(num: int, payload: bytes) -> bytes:
+            return enc_varint((num << 3) | 2) + enc_varint(len(payload)) + payload
+
+        # Build authentic Antigravity gen_metadata protobuf:
+        # field 1 -> { field 4: ModelUsageStats(in=4200, out=900, cw=600, cr=12000, think=300, resp=600), field 19: "gemini-3.8-flash" }
+        usage_msg = (
+            f_varint(2, 4200)
+            + f_varint(3, 900)
+            + f_varint(4, 600)
+            + f_varint(5, 12000)
+            + f_varint(9, 300)
+            + f_varint(10, 600)
+        )
+        inner_meta = f_bytes(4, usage_msg) + f_bytes(19, b"gemini-3.8-flash")
+        gen_blob = f_bytes(1, inner_meta)
+
+        now_sec = int(time.time())
+        ts_msg = f_varint(1, now_sec)
+        step_meta_blob = f_bytes(2, ts_msg)
+        traj_blob = f_bytes(3, b"/home/aayush/projects/tokengoblin")
+
+        conv_dir = self.home / ".gemini" / "antigravity" / "conversations"
+        conv_dir.mkdir(parents=True)
+        ag_db = conv_dir / "conv-test-uuid.db"
+        conn = sqlite3.connect(str(ag_db))
+        conn.execute("PRAGMA journal_mode=WAL;")
+        conn.execute("CREATE TABLE gen_metadata (idx INTEGER PRIMARY KEY, data BLOB);")
+        conn.execute("CREATE TABLE steps (idx INTEGER PRIMARY KEY, metadata BLOB);")
+        conn.execute("CREATE TABLE trajectory_meta (id INTEGER PRIMARY KEY, blob BLOB);")
+        conn.execute("INSERT INTO gen_metadata (idx, data) VALUES (0, ?);", (gen_blob,))
+        conn.execute("INSERT INTO steps (idx, metadata) VALUES (0, ?);", (step_meta_blob,))
+        conn.execute("INSERT INTO trajectory_meta (id, blob) VALUES (1, ?);", (traj_blob,))
+        conn.commit()
+        conn.close()
+
+        watcher = AntigravityWatcher()
+        st = watcher.status(home=self.home)
+        self.assertTrue(st["detected"])
+        evs = watcher.scan(self.db, home=self.home)
+        self.assertEqual(len(evs), 1)
+        ev = evs[0]
+        self.assertEqual(ev["agent"], "antigravity")
+        self.assertEqual(ev["model"], "gemini-3.8-flash")
+        self.assertEqual(ev["input_tokens"], 4200)
+        self.assertEqual(ev["output_tokens"], 600)
+        self.assertEqual(ev["cache_write_tokens"], 600)
+        self.assertEqual(ev["cache_read_tokens"], 12000)
+        self.assertEqual(ev["reasoning_tokens"], 300)
+        self.assertIn("tokengoblin", ev["project"])
+
+        # Re-scan without WAL/DB changes yields 0 duplicate reads
+        self.assertEqual(len(watcher.scan(self.db, home=self.home)), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
