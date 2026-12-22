@@ -15,9 +15,13 @@
   <img src="https://img.shields.io/badge/License-MIT-e5a50a?style=flat-square" alt="MIT license" />
 </p>
 
+<p align="center">
+  <img src="assets/screenshots/overview.png" alt="TokenGoblin feature overview showing the web dashboard, dark and light GNOME popovers, and official agent logos" width="100%" />
+</p>
+
 ## Screenshots
 
-*Rendered with sample preview data. The popover image is a CSS preview of the GNOME Shell card layout and top-bar `5h & Weekly Limits` symbolic-icon pill.*
+*Rendered with sample preview data.*
 
 <p align="center">
   <img src="assets/screenshots/dashboard-dark.png" alt="TokenGoblin web dashboard in dark mode" width="100%" />
@@ -25,25 +29,29 @@
 
 <table>
   <tr>
-    <td width="38%" valign="top" align="center">
-      <img src="assets/screenshots/popover-preview.png" alt="TokenGoblin GNOME top-bar pill and popover card preview" width="320" /><br/>
-      <sub>Popover card and top-bar 5h / weekly limit pill</sub>
+    <td width="50%" valign="top" align="center">
+      <img src="assets/screenshots/popover-preview.png" alt="TokenGoblin GNOME popover in dark and light themes" width="100%" /><br/>
+      <sub>GNOME Shell popover (dark &amp; light) with live limits and agent logos</sub>
     </td>
-    <td width="62%" valign="top" align="center">
-      <img src="assets/screenshots/dashboard-light.png" alt="TokenGoblin web dashboard in light mode" width="100%" /><br/>
-      <sub>Dashboard (light theme)</sub><br/><br/>
-      <img src="assets/screenshots/calculator.png" alt="TokenGoblin token cost calculator modal" width="100%" /><br/>
-      <sub>Token cost calculator using the local pricing table</sub>
+    <td width="50%" valign="top" align="center">
+      <img src="assets/screenshots/calculator.png" alt="TokenGoblin cost calculator and preferences" width="100%" /><br/>
+      <sub>Cost calculator &amp; preferences drawer</sub>
     </td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="assets/screenshots/topbar-icons-type.png" alt="TokenGoblin top-bar pill modes, agent and model logos, typography, and quota meters" width="100%" /><br/>
+  <sub>Top-bar pill formats, agent &amp; model logos, and quota meters</sub>
+</p>
 
 ## What it does
 
 TokenGoblin (`tokengoblin@local`) runs as a small Python daemon bound to `127.0.0.1:18432`, paired with a native GNOME Shell panel indicator and a browser dashboard served locally.
 
 - **Installed-only live limits:** Reads 5-hour and weekly quotas from `agy usage --json` (Google Antigravity) and local Codex rollout logs (`~/.codex/sessions/**/*.jsonl`). Only agents installed on your machine appear in the limits list, with reset timers and pace cues (`pace ok`, `fast burn`, `near limit`).
-- **Top-bar pill modes:** Pick `Compact`, `5h & Weekly Limits (Icons)` (clock and calendar symbolic icons next to remaining percentages), `Tokens`, `Cost`, `Burn Rate`, `Highest Limit %`, `Active Agent`, or `Icon Only`.
+- **Top-bar pill modes:** Pick `Compact` (tokens plus inline active-limit icon & percentage), `5h & Weekly Limits (Icons)`, `Tokens`, `Cost`, `Burn Rate`, `Highest Limit %`, `Active Agent`, or `Icon Only`. Follows your GNOME system panel font automatically.
+- **Native agent & model icons:** Displays recognizable logos for Antigravity, Claude, Gemini, OpenAI/Codex, Cursor, VS Code, GitHub Copilot, Cline, OpenCode, and OpenTelemetry across the panel, popover, and dashboard.
 - **Subscriptions, APIs, or both:** Choose `Both (Subscriptions + API)`, `Subscription only` (disables dollar budgets and keeps the indicator and desktop alerts focused on live limits), or `API pay-as-you-go` in Preferences. Selecting plans such as Google AI Pro, Claude Pro/Max, or ChatGPT Plus/Pro calculates your monthly and daily budgets automatically when enabled.
 - **Non-blocking refresh:** External CLI quota lookups run outside the cache lock on a background thread, so `/api/summary` stays responsive and the extension never flashes offline during a refresh.
 - **Token and cache tracking:** Splits usage into input, output, cache read, cache write, and reasoning tokens, and reports cache hit rate and estimated savings in USD, INR, or EUR.

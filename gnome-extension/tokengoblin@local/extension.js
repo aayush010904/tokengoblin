@@ -129,6 +129,10 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-status-dot tg-status-idle',
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._primaryPair = new St.BoxLayout({
+            style_class: 'tg-panel-pair',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
         this._icon = new St.Icon({
             style_class: 'system-status-icon',
             icon_size: 16,
@@ -139,11 +143,17 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-panel-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._primaryPair.add_child(this._icon);
+        this._primaryPair.add_child(this._label);
 
         this._limitsPillBox = new St.BoxLayout({
             style_class: 'tg-panel-limits-box',
             y_align: Clutter.ActorAlign.CENTER,
             visible: false,
+        });
+        this._limPair = new St.BoxLayout({
+            style_class: 'tg-panel-pair',
+            y_align: Clutter.ActorAlign.CENTER,
         });
         this._limAgentIcon = new St.Icon({
             gicon: this._resolveIcon('claude-sym'),
@@ -156,18 +166,19 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             style_class: 'tg-panel-label',
             y_align: Clutter.ActorAlign.CENTER,
         });
+        this._limPair.add_child(this._limAgentIcon);
+        this._limPair.add_child(this._lim5hLabel);
+
         this._limWkLabel = new St.Label({
             text: '—',
             style_class: 'tg-panel-label tg-panel-muted',
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._limitsPillBox.add_child(this._limAgentIcon);
-        this._limitsPillBox.add_child(this._lim5hLabel);
+        this._limitsPillBox.add_child(this._limPair);
         this._limitsPillBox.add_child(this._limWkLabel);
 
         this._pillBox.add_child(this._dot);
-        this._pillBox.add_child(this._icon);
-        this._pillBox.add_child(this._label);
+        this._pillBox.add_child(this._primaryPair);
         this._pillBox.add_child(this._limitsPillBox);
         this.add_child(this._pillBox);
 
@@ -390,6 +401,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             const {b5h, bWk} = this._summarizeWindowBuckets(d);
             if (b5h || bWk) {
                 this._label.hide();
+                this._primaryPair.visible = this._icon.visible;
                 this._limitsPillBox.show();
                 const hot = b5h || bWk;
                 const hotKey = this._logoKeysFor(hot.label || hot.source, true)[0];
@@ -403,6 +415,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
                 const show5h = Boolean(b5h);
                 const showWk = Boolean(bWk);
+                this._limPair.visible = show5h || this._limAgentIcon.visible;
                 this._lim5hLabel.visible = show5h;
                 this._limWkLabel.visible = showWk;
                 if (show5h) {
@@ -417,6 +430,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
                 return;
             }
             this._limitsPillBox.hide();
+            this._primaryPair.show();
             this._label.show();
             this._label.text = '—';
             this._pillBox.queue_relayout();
@@ -424,6 +438,7 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         }
 
         this._limitsPillBox.hide();
+        this._primaryPair.show();
         this._label.show();
 
         const tot = d.totals || {};
@@ -462,16 +477,29 @@ class TokenGoblinIndicator extends PanelMenu.Button {
             }
             const activeSess = Array.isArray(d.active_sessions) ? d.active_sessions.find(s => s.agent === top) : null;
             const modelName = activeSess && activeSess.model ? activeSess.model : niceAgentName(top);
-            this._label.text = `${modelName}  ${tokensStr}`;
+            this._label.text = `${modelName} ${tokensStr}`;
         } else {
-            if (mode === 'subscription' && hiLim) {
-                this._label.text = `${tokensStr}  ${Math.round(hiLim.remaining_pct)}%`;
-            } else if (mode === 'hybrid' && lvl !== 'normal' && d.pressure_source === 'limit' && hiLim) {
-                this._label.text = `${tokensStr}  ${Math.round(hiLim.remaining_pct)}%`;
+            const showLim = (mode === 'subscription' && hiLim) || (mode === 'hybrid' && lvl !== 'normal' && d.pressure_source === 'limit' && hiLim);
+            if (showLim) {
+                this._label.text = tokensStr;
+                const hotKey = this._logoKeysFor(hiLim.label || hiLim.source, true)[0];
+                const hotGicon = this._resolveIcon(hotKey);
+                if (hotGicon) {
+                    this._limAgentIcon.gicon = hotGicon;
+                    this._limAgentIcon.show();
+                } else {
+                    this._limAgentIcon.hide();
+                }
+                this._limPair.show();
+                this._lim5hLabel.text = `${Math.round(hiLim.remaining_pct)}%`;
+                this._lim5hLabel.show();
+                this._limWkLabel.hide();
+                this._limitsPillBox.show();
             } else {
-                this._label.text = `${tokensStr}  ${costStr}`;
+                this._label.text = `${tokensStr} ${costStr}`;
             }
         }
+        this._pillBox.queue_relayout();
     }
 
     _addProgressRow(parent, title, rightText, subText, fillPct, usedPct, warnPct = 80, critPct = 100, barWidth = 316, opts = {}) {
