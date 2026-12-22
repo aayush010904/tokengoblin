@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+*.db
+*.db-shm
+*.db-wal
+gnome-extension/tokengoblin@local/schemas/gschemas.compiled
+.DS_Store
+*.tar.gz

@@ -1,0 +1,264 @@
+/*
+ * TokenGoblin GNOME Shell Stylesheet
+ * Engineered for full compatibility with Blur My Shell, Open Bar, Dash to Panel,
+ * and both Light & Dark GNOME Shell themes (GNOME 45–50).
+ *
+ * Key Blur My Shell rule: Never paint an opaque background over .panel-button
+ * or .popup-menu-content — use theme-safe alphas on inner containers so panel
+ * and popover blur passes through cleanly.
+ */
+
+/* --- Top Bar Pill Container --- */
+.tg-panel-box {
+  spacing: 6px;
+  padding: 0 4px;
+}
+
+.tg-panel-pill-native {
+  background-color: transparent;
+  border-radius: 99px;
+  padding: 0 4px;
+}
+
+.tg-panel-pill-glass {
+  background-color: rgba(140, 140, 155, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 99px;
+  padding: 2px 9px;
+  margin: 2px 0;
+}
+
+.tg-panel-pill-tinted {
+  background-color: rgba(46, 194, 126, 0.18);
+  border: 1px solid rgba(46, 194, 126, 0.38);
+  border-radius: 99px;
+  padding: 2px 9px;
+  margin: 2px 0;
+}
+
+.tg-panel-label {
+  font-size: 0.92em;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+.tg-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 99px;
+  background-color: #2ec27e;
+}
+
+.tg-dot-warn {
+  background-color: #e5a50a;
+}
+
+.tg-dot-crit {
+  background-color: #e01b24;
+}
+
+.tg-dot-idle {
+  background-color: rgba(160, 160, 170, 0.55);
+}
+
+/* --- Popover Root (inherits GNOME / Blur My Shell background cleanly) --- */
+.tg-popover {
+  padding: 12px 14px;
+  spacing: 10px;
+}
+
+.tg-popover-compact {
+  padding: 8px 11px;
+  spacing: 7px;
+}
+
+/* Surface modes for inner cards — Blur My Shell friendly alphas */
+.tg-surface-blur-native .tg-card {
+  background-color: rgba(128, 128, 140, 0.12);
+  border: 1px solid rgba(160, 160, 175, 0.18);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.tg-surface-frosted .tg-card {
+  background-color: rgba(30, 32, 38, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.tg-surface-solid .tg-card {
+  background-color: rgba(36, 36, 40, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.tg-header {
+  spacing: 8px;
+}
+
+.tg-title {
+  font-size: 1.05em;
+  font-weight: 700;
+}
+
+.tg-badge {
+  background-color: rgba(128, 128, 140, 0.18);
+  border: 1px solid rgba(160, 160, 175, 0.22);
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 0.8em;
+  font-weight: 600;
+  font-feature-settings: "tnum";
+}
+
+.tg-badge-good {
+  background-color: rgba(46, 194, 126, 0.18);
+  border-color: rgba(46, 194, 126, 0.35);
+  color: #57e389;
+}
+
+/* Range toggle buttons */
+.tg-range-box {
+  background-color: rgba(128, 128, 140, 0.14);
+  border: 1px solid rgba(160, 160, 175, 0.18);
+  border-radius: 9px;
+  padding: 2px;
+  spacing: 2px;
+}
+
+.tg-range-btn {
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 0.82em;
+  font-weight: 600;
+  color: rgba(220, 220, 230, 0.78);
+}
+
+.tg-range-btn:hover {
+  background-color: rgba(160, 160, 175, 0.18);
+}
+
+.tg-range-btn-active {
+  background-color: #2ec27e;
+  color: #081a10;
+}
+
+/* Hero totals */
+.tg-hero-tokens {
+  font-size: 1.55em;
+  font-weight: 800;
+  font-feature-settings: "tnum";
+}
+
+.tg-hero-cost {
+  font-size: 1.25em;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+}
+
+.tg-muted {
+  font-size: 0.82em;
+  color: rgba(190, 190, 200, 0.78);
+}
+
+.tg-mono {
+  font-feature-settings: "tnum";
+}
+
+/* Stacked split bar */
+.tg-split-track {
+  height: 8px;
+  border-radius: 99px;
+  background-color: rgba(128, 128, 140, 0.20);
+  spacing: 1px;
+}
+
+.tg-seg-in { background-color: #3584e4; border-radius: 4px; }
+.tg-seg-out { background-color: #2ec27e; border-radius: 4px; }
+.tg-seg-cr { background-color: #21a6a6; border-radius: 4px; }
+.tg-seg-cw { background-color: #e5a50a; border-radius: 4px; }
+.tg-seg-think { background-color: #9141ac; border-radius: 4px; }
+
+/* Agent rows */
+.tg-agent-row {
+  padding: 4px 0;
+  spacing: 8px;
+}
+
+.tg-agent-name {
+  font-weight: 600;
+  font-size: 0.9em;
+}
+
+.tg-agent-meta {
+  font-size: 0.85em;
+  font-feature-settings: "tnum";
+}
+
+/* Progress bars */
+.tg-prog-track {
+  height: 6px;
+  border-radius: 99px;
+  background-color: rgba(128, 128, 140, 0.22);
+}
+
+.tg-prog-fill {
+  height: 6px;
+  border-radius: 99px;
+  background-color: #2ec27e;
+}
+
+.tg-prog-warn { background-color: #e5a50a; }
+.tg-prog-crit { background-color: #e01b24; }
+
+/* Footer action buttons */
+.tg-footer {
+  spacing: 8px;
+  padding-top: 2px;
+}
+
+.tg-btn-primary {
+  background-color: #2ec27e;
+  color: #081a10;
+  font-weight: 700;
+  font-size: 0.88em;
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+
+.tg-btn-primary:hover {
+  background-color: #57e389;
+}
+
+.tg-btn-secondary {
+  background-color: rgba(128, 128, 140, 0.18);
+  border: 1px solid rgba(160, 160, 175, 0.24);
+  font-weight: 600;
+  font-size: 0.88em;
+  border-radius: 10px;
+  padding: 7px 12px;
+}
+
+.tg-btn-secondary:hover {
+  background-color: rgba(160, 160, 175, 0.28);
+}
+
+/* Accent themes */
+.tg-accent-blue .tg-range-btn-active,
+.tg-accent-blue .tg-btn-primary,
+.tg-accent-blue .tg-prog-fill { background-color: #3584e4; color: #ffffff; }
+.tg-accent-blue .tg-btn-primary:hover { background-color: #62a0ea; }
+
+.tg-accent-amber .tg-range-btn-active,
+.tg-accent-amber .tg-btn-primary,
+.tg-accent-amber .tg-prog-fill { background-color: #e5a50a; color: #1b1300; }
+
+.tg-accent-orchid .tg-range-btn-active,
+.tg-accent-orchid .tg-btn-primary,
+.tg-accent-orchid .tg-prog-fill { background-color: #c061cb; color: #ffffff; }
+
+.tg-accent-coral .tg-range-btn-active,
+.tg-accent-coral .tg-btn-primary,
+.tg-accent-coral .tg-prog-fill { background-color: #ff7800; color: #ffffff; }

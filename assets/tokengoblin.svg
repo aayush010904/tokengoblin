@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a2d34"/>
+      <stop offset="100%" stop-color="#191b20"/>
+    </linearGradient>
+    <linearGradient id="goblin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#57e389"/>
+      <stop offset="100%" stop-color="#26a269"/>
+    </linearGradient>
+    <linearGradient id="coin" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#62a0ea"/>
+      <stop offset="100%" stop-color="#1c71d8"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bg)" stroke="#3d4350" stroke-width="2"/>
+  <!-- Left & Right Pointy Ears -->
+  <path d="M36 52 L14 36 L26 64 L36 66 Z" fill="url(#goblin)"/>
+  <path d="M92 52 L114 36 L102 64 L92 66 Z" fill="url(#goblin)"/>
+  <!-- Inner ear circuit ticks -->
+  <path d="M22 44 L31 53 M25 56 L32 58" stroke="#1b3a2b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M106 44 L97 53 M103 56 L96 58" stroke="#1b3a2b" stroke-width="2" stroke-linecap="round"/>
+  <!-- Hair tufts -->
+  <path d="M46 38 L54 20 L62 32 L72 18 L76 34 L86 28 L82 42 Z" fill="#57e389"/>
+  <!-- Head -->
+  <path d="M36 48 C36 34 92 34 92 48 C94 68 82 82 64 84 C46 82 34 68 36 48 Z" fill="url(#goblin)"/>
+  <!-- Eyes -->
+  <ellipse cx="51" cy="56" rx="7.5" ry="6.5" fill="#13221c"/>
+  <ellipse cx="77" cy="56" rx="7.5" ry="6.5" fill="#13221c"/>
+  <circle cx="52.5" cy="55.5" r="3.4" fill="#8ff0a4"/>
+  <circle cx="78.5" cy="55.5" r="3.4" fill="#8ff0a4"/>
+  <circle cx="54" cy="54" r="1.2" fill="#ffffff"/>
+  <circle cx="80" cy="54" r="1.2" fill="#ffffff"/>
+  <!-- Cheeky Grin + Fangs -->
+  <path d="M47 68 Q64 78 81 68 Q64 73 47 68 Z" fill="#13221c"/>
+  <polygon points="53,69 56,74 58,70" fill="#ffffff"/>
+  <polygon points="75,69 72,74 70,70" fill="#ffffff"/>
+  <!-- Glowing Hex Token Coin -->
+  <polygon points="64,84 82,94 82,110 64,120 46,110 46,94" fill="url(#coin)" stroke="#99c1f1" stroke-width="2"/>
+  <path d="M68 94 L59 103 L65 103 L60 112 L71 101 L65 101 Z" fill="#ffffff"/>
+</svg>

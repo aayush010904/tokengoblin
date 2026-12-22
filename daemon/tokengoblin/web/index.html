@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto" data-accent="goblin" data-density="comfortable">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TokenGoblin — GNOME Coding Agent Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <style>
+    :root {
+      --bg: #1e1e1e;
+      --surface: #282828;
+      --surface-alt: #222222;
+      --border: #3a3a3a;
+      --fg: #f3f3f3;
+      --muted: #a4a4a8;
+      --accent: #2ec27e;
+      --accent-fg: #0b1b12;
+      --blue: #3584e4;
+      --green: #2ec27e;
+      --teal: #21a6a6;
+      --amber: #e5a50a;
+      --purple: #9141ac;
+      --red: #e01b24;
+      --radius: 14px;
+      --pad: 16px;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="auto"] {
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --surface-alt: #f2f2f4;
+        --border: #dcdce0;
+        --fg: #1d1d20;
+        --muted: #5e5e66;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      }
+    }
+    :root[data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-alt: #f2f2f4;
+      --border: #dcdce0;
+      --fg: #1d1d20;
+      --muted: #5e5e66;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+    :root[data-accent="goblin"] { --accent: #2ec27e; --accent-fg: #081a10; }
+    :root[data-accent="blue"]   { --accent: #3584e4; --accent-fg: #ffffff; }
+    :root[data-accent="amber"]  { --accent: #e5a50a; --accent-fg: #1e1600; }
+    :root[data-accent="orchid"] { --accent: #c061cb; --accent-fg: #ffffff; }
+    :root[data-accent="coral"]  { --accent: #ff7800; --accent-fg: #ffffff; }
+    :root[data-density="compact"] { --pad: 11px; --radius: 10px; }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: Cantarell, Inter, system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: "JetBrains Mono", "Adwaita Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 18px 20px 36px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Headerbar (Adwaita style) */
+    header.topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 16px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand .sub { font-size: 12px; color: var(--muted); }
+    .pill-status {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+      background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block; }
+    .dot.warn { background: var(--amber); }
+    .dot.crit { background: var(--red); }
+    .dot.idle { background: var(--muted); opacity: 0.45; }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg {
+      display: inline-flex; background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 9px; padding: 2px; gap: 2px;
+    }
+    .seg button, .btn {
+      appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted);
+      padding: 6px 10px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+      transition: background 120ms, color 120ms;
+    }
+    .seg button.active { background: var(--accent); color: var(--accent-fg); }
+    .btn { background: var(--surface-alt); border-color: var(--border); color: var(--fg); }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+
+    /* Grids & Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 960px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+    @media (max-width: 560px) { .grid-4 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: var(--pad); box-shadow: var(--shadow); min-width: 0;
+    }
+    .card-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-hd h2 { margin: 0; font-size: 14px; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .kpi-val { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 4px 0 2px; }
+    .good { color: var(--green); }
+
+    /* Progress Bars */
+    .bar-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 12px; gap: 8px; }
+    .track { width: 100%; height: 8px; border-radius: 999px; background: var(--surface-alt); border: 1px solid var(--border); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; transition: width 250ms ease; }
+
+    /* Stacked Token Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    /* Table */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: var(--muted); font-size: 12px; font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 6px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .num { text-align: right; }
+
+    /* Heatmap */
+    .heatmap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; }
+    .hm-cell { aspect-ratio: 1 / 1; border-radius: 3px; background: var(--surface-alt); border: 1px solid var(--border); }
+    .hm-1 { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+    .hm-2 { background: color-mix(in srgb, var(--accent) 55%, transparent); }
+    .hm-3 { background: color-mix(in srgb, var(--accent) 80%, transparent); }
+    .hm-4 { background: var(--accent); }
+
+    /* Sessions & Connectors */
+    .list-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 11px; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .list-item:last-child { margin-bottom: 0; }
+    .codebox {
+      font-family: "JetBrains Mono", monospace; font-size: 12px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px; overflow-x: auto; color: var(--muted);
+      white-space: pre;
+    }
+
+    /* Customization Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.55); display: none;
+      align-items: center; justify-content: flex-end; z-index: 40;
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(460px, 100vw); height: 100%; overflow-y: auto;
+      background: var(--surface); border-left: 1px solid var(--border); padding: 18px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      background: var(--surface-alt); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; font-size: 13px;
+    }
+    .swatches { display: flex; gap: 8px; }
+    .accent-btn {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+    }
+    .accent-btn.active { border-color: var(--fg); transform: scale(1.1); }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <img src="/logo.svg" alt="TokenGoblin logo" />
+        <div>
+          <h1>TokenGoblin</h1>
+          <div class="sub">Watching your AI agents eat your context window</div>
+        </div>
+        <span class="pill-status" id="daemon-pill"><span class="dot" id="daemon-dot"></span><span id="daemon-status-text">Connecting...</span></span>
+      </div>
+
+      <div class="controls">
+        <div class="seg" id="range-seg">
+          <button data-range="today" class="active">Today</button>
+          <button data-range="5h">5h</button>
+          <button data-range="7d">7d</button>
+          <button data-range="30d">30d</button>
+          <button data-range="all">All</button>
+        </div>
+        <div class="seg" id="currency-seg">
+          <button data-cur="USD" class="active">USD</button>
+          <button data-cur="INR">INR</button>
+          <button data-cur="EUR">EUR</button>
+        </div>
+        <button class="btn" id="btn-scan" title="Rescan agent logs now">Rescan</button>
+        <button class="btn" id="btn-export">Export CSV</button>
+        <button class="btn primary" id="btn-customize">Customize</button>
+      </div>
+    </header>
+
+    <!-- KPI Strip -->
+    <section class="grid-4">
+      <div class="card">
+        <div class="muted">Total Tokens</div>
+        <div class="kpi-val mono" id="kpi-tokens">0</div>
+        <div class="muted" id="kpi-tokens-sub">In 0 · Out 0 · Cache 0</div>
+      </div>
+      <div class="card">
+        <div class="muted">Est. Cost / API-Equiv Value</div>
+        <div class="kpi-val mono" id="kpi-cost">$0.00</div>
+        <div class="muted" id="kpi-cost-sub">API $0.00 · Plan Equiv $0.00</div>
+      </div>
+      <div class="card">
+        <div class="muted">Prompt Cache Efficiency</div>
+        <div class="kpi-val mono good" id="kpi-cache">0%</div>
+        <div class="muted" id="kpi-saved">Saved $0.00 via cache</div>
+      </div>
+      <div class="card">
+        <div class="muted">Live Burn Rate (5m avg)</div>
+        <div class="kpi-val mono" id="kpi-burn">0/m</div>
+        <div class="muted" id="kpi-burn-sub">$0.00/hr · 0 active sessions</div>
+      </div>
+    </section>
+
+    <!-- Timeline + Quotas/Budgets -->
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-hd">
+          <h2>Token Usage Timeline</h2>
+          <span class="muted mono" id="chart-hover">Hover a bar to inspect</span>
+        </div>
+        <div id="timeline-svg" style="overflow-x:auto;"></div>
+        <div class="legend">
+          <span><i class="swatch" style="background:var(--blue)"></i>Input</span>
+          <span><i class="swatch" style="background:var(--green)"></i>Output</span>
+          <span><i class="swatch" style="background:var(--teal)"></i>Cache Read</span>
+          <span><i class="swatch" style="background:var(--amber)"></i>Cache Write</span>
+          <span><i class="swatch" style="background:var(--purple)"></i>Reasoning</span>
+        </div>
+      </div>
+
+      <div class="card" id="card-quotas">
+        <div class="card-hd">
+          <h2>Budgets &amp; Rolling Quotas</h2>
+          <span class="muted" id="billing-mode-label">Hybrid</span>
+        </div>
+        <div id="quotas-list"></div>
+      </div>
+    </section>
+
+    <!-- Breakdown Table + Heatmap / Sessions -->
+    <section class="grid-3">
+      <div class="card">
+        <div class="card-hd">
+          <div class="seg" id="slice-seg">
+            <button data-slice="agent" class="active">By Agent</button>
+            <button data-slice="model">By Model</button>
+            <button data-slice="project">By Project (Git)</button>
+          </div>
+          <span class="muted" id="slice-count">0 entries</span>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th id="slice-col-name">Agent</th>
+                <th class="num">Input</th>
+                <th class="num">Output</th>
+                <th class="num">Cache Hit</th>
+                <th class="num">Total</th>
+                <th class="num">Est. Value</th>
+              </tr>
+            </thead>
+            <tbody id="slice-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="card" id="card-heatmap">
+          <div class="card-hd">
+            <h2>12-Week Activity</h2>
+            <span class="muted">84 days</span>
+          </div>
+          <div class="heatmap" id="heatmap-grid"></div>
+        </div>
+
+        <div class="card" id="card-sessions">
+          <div class="card-hd">
+            <h2>Active Sessions</h2>
+            <span class="muted">Last 15m</span>
+          </div>
+          <div id="sessions-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Universal Agent Compatibility Hub -->
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-hd">
+          <h2>Built-In Passive Watchers</h2>
+          <span class="muted">Zero-config incremental log scanning</span>
+        </div>
+        <div id="watchers-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">
+          <h2>Connect Any Other Coding Agent</h2>
+          <button class="btn" id="btn-proxy-toggle">Proxy: OFF</button>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div>
+            <div class="muted" style="margin-bottom:4px;">1. OpenTelemetry OTLP/HTTP (Claude Code, Gemini CLI, Codex, custom OTel):</div>
+            <div class="codebox" id="otlp-snippet">export OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:18432</div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">2. Drop-in Plugins (zero compile, hot-reloaded):</div>
+            <div class="codebox" id="plugins-snippet">~/.config/tokengoblin/adapters/*.py  |  *.json</div>
+          </div>
+          <div id="proxy-box" class="hidden">
+            <div class="muted" style="margin-bottom:4px;">3. Local Reverse Proxy (opt-in — captures any opaque tool):</div>
+            <div class="codebox" id="proxy-snippet"></div>
+          </div>
+          <div>
+            <div class="muted" style="margin-bottom:4px;">4. One-line CLI or JSON Webhook:</div>
+            <div class="codebox">tokengoblin log --agent my-agent --model gpt-5 --input 1500 --output 400</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Customization Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer">
+      <div class="row-between">
+        <h2 style="margin:0; font-size:16px;">Customize TokenGoblin</h2>
+        <button class="btn" id="btn-close-drawer">Close</button>
+      </div>
+
+      <div class="field">
+        <label>Appearance Theme</label>
+        <select id="cfg-theme">
+          <option value="auto">Auto (Follow GNOME System)</option>
+          <option value="dark">Adwaita Dark</option>
+          <option value="light">Adwaita Light</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Accent Color</label>
+        <div class="swatches" id="accent-swatches">
+          <button class="accent-btn" data-accent="goblin" style="background:#2ec27e" title="Goblin Emerald"></button>
+          <button class="accent-btn" data-accent="blue" style="background:#3584e4" title="GNOME Blue"></button>
+          <button class="accent-btn" data-accent="amber" style="background:#e5a50a" title="Amber Gold"></button>
+          <button class="accent-btn" data-accent="orchid" style="background:#c061cb" title="Orchid Purple"></button>
+          <button class="accent-btn" data-accent="coral" style="background:#ff7800" title="Coral Orange"></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Layout Density</label>
+        <select id="cfg-density">
+          <option value="comfortable">Comfortable</option>
+          <option value="compact">Compact</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Billing Tracking Mode</label>
+        <select id="cfg-billing">
+          <option value="hybrid">Hybrid (API Cost + Subscription Equiv &amp; Quotas)</option>
+          <option value="api">Pay-As-You-Go API Focus</option>
+          <option value="subscription">Subscription Quotas Focus</option>
+        </select>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Daily Budget (USD)</label>
+          <input type="number" step="0.5" min="0.5" id="cfg-daily" />
+        </div>
+        <div class="field">
+          <label>Monthly Budget (USD)</label>
+          <input type="number" step="5" min="1" id="cfg-monthly" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:10px;">
+        <div class="field">
+          <label>Warn Threshold (%)</label>
+          <input type="number" min="10" max="100" id="cfg-warn" />
+        </div>
+        <div class="field">
+          <label>Spike Alert (tok/min)</label>
+          <input type="number" step="1000" min="500" id="cfg-spike" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Visible Dashboard Cards</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="cfg-show-heatmap" /> Show 12-Week Activity Heatmap</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="cfg-show-quotas" /> Show Budgets &amp; Rolling Quotas</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:400;"><input type="checkbox" id="cfg-show-sessions" /> Show Live Active Sessions</label>
+      </div>
+
+      <div class="field">
+        <label>Custom Model Pricing Override ($ / 1M tokens)</label>
+        <div class="grid-2" style="gap:8px;">
+          <input type="text" id="cfg-price-model" placeholder="e.g. my-local-model" />
+          <input type="number" step="0.1" id="cfg-price-in" placeholder="Input $/1M" />
+        </div>
+        <input type="number" step="0.1" id="cfg-price-out" placeholder="Output $/1M" />
+      </div>
+
+      <div class="row-between" style="margin-top:8px;">
+        <a class="btn" id="btn-export-json" href="/api/export?range=30d&format=json">Download JSON</a>
+        <button class="btn primary" id="btn-save-cfg">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

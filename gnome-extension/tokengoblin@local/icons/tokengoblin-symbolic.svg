@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <!-- Monochrome GNOME Symbolic Icon: recolors automatically with Shell theme & Blur My Shell -->
+  <path fill="#bebebe" d="M8 2.2 C6.2 2.2 4.8 3.2 4.2 4.6 L1.2 3.3 L2.8 7.0 C2.9 7.8 3.3 8.5 3.8 9.0 L4.4 9.5 C5.3 10.3 6.6 10.8 8 10.8 C9.4 10.8 10.7 10.3 11.6 9.5 L12.2 9.0 C12.7 8.5 13.1 7.8 13.2 7.0 L14.8 3.3 L11.8 4.6 C11.2 3.2 9.8 2.2 8 2.2 Z M5.8 5.6 A1.1 1.1 0 1 1 5.8 7.8 A1.1 1.1 0 1 1 5.8 5.6 Z M10.2 5.6 A1.1 1.1 0 1 1 10.2 7.8 A1.1 1.1 0 1 1 10.2 5.6 Z M5.7 8.6 Q8 9.7 10.3 8.6 Q8 9.2 5.7 8.6 Z"/>
+  <polygon fill="#bebebe" points="8,11.3 10.6,12.6 10.6,14.6 8,15.8 5.4,14.6 5.4,12.6"/>
+</svg>

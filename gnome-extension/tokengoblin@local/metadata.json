@@ -1,0 +1,17 @@
+{
+  "uuid": "tokengoblin@local",
+  "name": "TokenGoblin — AI Agent Token Dashboard",
+  "description": "Watching your AI agents eat your context window. Native GNOME top-bar token, cost, cache, and quota monitor for Claude Code, Gemini CLI, Antigravity, Codex, VS Code, and any coding agent. Fully compatible with Blur My Shell.",
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+  ],
+  "settings-schema": "org.gnome.shell.extensions.tokengoblin",
+  "gettext-domain": "tokengoblin",
+  "url": "https://github.com/aayush010904/tokengoblin",
+  "version": 1
+}

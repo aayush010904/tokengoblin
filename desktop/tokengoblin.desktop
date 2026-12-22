@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TokenGoblin
+GenericName=AI Token Dashboard
+Comment=Watching your AI agents eat your context window
+Exec=xdg-open http://127.0.0.1:18432
+Icon=tokengoblin
+Terminal=false
+Categories=Development;System;Monitor;Utility;
+Keywords=tokens;ai;claude;gemini;codex;vscode;llm;dashboard;
+StartupNotify=false

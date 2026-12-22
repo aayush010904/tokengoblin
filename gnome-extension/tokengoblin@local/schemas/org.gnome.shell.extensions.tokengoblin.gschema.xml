@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.tokengoblin" path="/org/gnome/shell/extensions/tokengoblin/">
+    <!-- Panel placement & compatibility with Dash to Panel / Blur My Shell / Open Bar -->
+    <key name="panel-box" type="s">
+      <default>'right'</default>
+      <summary>Top panel area (left, center, right)</summary>
+    </key>
+    <key name="panel-index" type="i">
+      <default>0</default>
+      <summary>Position index inside the chosen panel area</summary>
+    </key>
+    <key name="pill-format" type="s">
+      <default>'compact'</default>
+      <summary>Panel text format: compact, tokens, cost, burn, quota, agent, icon</summary>
+    </key>
+    <key name="panel-icon" type="s">
+      <default>'goblin'</default>
+      <summary>Symbolic icon: goblin, bolt, coin, none</summary>
+    </key>
+    <key name="show-status-dot" type="b">
+      <default>true</default>
+      <summary>Show green/amber/red status dot next to the icon</summary>
+    </key>
+    <key name="panel-pill-style" type="s">
+      <default>'native'</default>
+      <summary>Panel pill appearance: native (Blur My Shell friendly), glass, tinted</summary>
+    </key>
+
+    <!-- Popover styling & Blur My Shell surface compatibility -->
+    <key name="surface-mode" type="s">
+      <default>'blur-native'</default>
+      <summary>Popover card transparency: blur-native, frosted, solid</summary>
+    </key>
+    <key name="accent-color" type="s">
+      <default>'goblin'</default>
+      <summary>Accent palette: goblin, blue, amber, orchid, coral</summary>
+    </key>
+    <key name="popover-width" type="i">
+      <default>380</default>
+      <summary>Width of dropdown popover in pixels</summary>
+    </key>
+    <key name="compact-density" type="b">
+      <default>false</default>
+      <summary>Use compact padding inside the dropdown popover</summary>
+    </key>
+
+    <!-- Popover sections & alerts -->
+    <key name="default-range" type="s">
+      <default>'today'</default>
+      <summary>Default timeframe in popover (today, 5h, 7d)</summary>
+    </key>
+    <key name="show-token-bar" type="b">
+      <default>true</default>
+      <summary>Show stacked Input/Output/Cache/Reasoning split bar</summary>
+    </key>
+    <key name="show-agents" type="b">
+      <default>true</default>
+      <summary>Show per-agent breakdown inside popover</summary>
+    </key>
+    <key name="max-agents" type="i">
+      <default>5</default>
+      <summary>Maximum number of agents listed in popover</summary>
+    </key>
+    <key name="show-budget" type="b">
+      <default>true</default>
+      <summary>Show daily budget progress bar in popover</summary>
+    </key>
+    <key name="show-quotas" type="b">
+      <default>true</default>
+      <summary>Show rolling subscription quota bars in popover</summary>
+    </key>
+    <key name="show-burn-rate" type="b">
+      <default>true</default>
+      <summary>Show live tokens/min burn badge in popover header</summary>
+    </key>
+    <key name="enable-notifications" type="b">
+      <default>true</default>
+      <summary>Forward daemon budget and spike alerts to native GNOME notifications</summary>
+    </key>
+
+    <!-- Daemon connection -->
+    <key name="daemon-port" type="i">
+      <default>18432</default>
+      <summary>Localhost port for tokengoblind</summary>
+    </key>
+    <key name="poll-interval" type="i">
+      <default>3</default>
+      <summary>Polling interval in seconds</summary>
+    </key>
+  </schema>
+</schemalist>
