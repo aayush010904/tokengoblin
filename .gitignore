@@ -6,3 +6,4 @@ __pycache__/
 gnome-extension/tokengoblin@local/schemas/gschemas.compiled
 .DS_Store
 *.tar.gz
+.unslop-anything/
