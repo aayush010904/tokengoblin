@@ -119,7 +119,12 @@ class TokenGoblinServer:
 
                 if path == "/api/timeline":
                     rng = (qs.get("range") or ["today"])[0]
-                    self._send_json(200, {"range": rng, "buckets": srv.db.get_timeline(rng)})
+                    date_str = (qs.get("date") or [None])[0]
+                    self._send_json(200, {
+                        "range": rng,
+                        "date": date_str,
+                        "buckets": srv.db.get_timeline(rng, date_str=date_str),
+                    })
                     return
 
                 if path == "/api/heatmap":

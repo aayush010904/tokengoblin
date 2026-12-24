@@ -269,6 +269,29 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         return box;
     }
 
+    _resolveTheme() {
+        const mode = this._settings.get_string('theme-mode') || 'system';
+        if (mode === 'light') return 'light';
+        if (mode === 'dark') return 'dark';
+        try {
+            const iface = this._ext._ifaceSettings;
+            if (iface) {
+                const scheme = iface.get_string('color-scheme');
+                if (scheme === 'prefer-light') return 'light';
+                if (scheme === 'prefer-dark') return 'dark';
+            }
+        } catch (_e) { /* fallback to dark */ }
+        return 'dark';
+    }
+
+    _dynamicFillClass(remainingPct) {
+        const rem = Math.max(0, Math.min(100, Number(remainingPct || 0)));
+        if (rem >= 70) return 'tg-level-fill tg-level-high';
+        if (rem >= 40) return 'tg-level-fill tg-level-mid';
+        if (rem >= 15) return 'tg-level-fill tg-level-low';
+        return 'tg-level-fill tg-level-crit';
+    }
+
     _applyVisualSettings() {
         const pillStyle = this._settings.get_string('panel-pill-style') || 'native';
         this._pillBox.style_class = `tg-panel-box tg-panel-pill-${pillStyle}`;
@@ -283,22 +306,16 @@ class TokenGoblinIndicator extends PanelMenu.Button {
 
         this._dot.visible = this._settings.get_boolean('show-status-dot');
 
-        const uiStyle = normalizeStyle(this._settings.get_string('ui-style'));
-        const surface = this._settings.get_string('surface-mode') || 'solid';
-        const contrast = this._settings.get_string('text-contrast') || 'dark-crisp';
+        const theme = this._resolveTheme();
         const fontScale = this._settings.get_string('font-scale') || 'normal';
-        const accent = normalizeAccent(this._settings.get_string('accent-color'));
         const compact = this._settings.get_boolean('compact-density');
         const width = Math.max(320, Math.min(540, this._settings.get_int('popover-width') || 360));
 
         this._popoverRoot.style_class = [
             'tg-popover',
             compact ? 'tg-popover-compact' : '',
-            `tg-style-${uiStyle}`,
-            `tg-surface-${surface}`,
-            `tg-contrast-${contrast}`,
+            `tg-theme-${theme}`,
             `tg-font-${fontScale}`,
-            `tg-accent-${accent}`,
         ].filter(Boolean).join(' ');
         this._popoverRoot.style = `width: ${width}px;`;
     }
@@ -529,11 +546,9 @@ class TokenGoblinIndicator extends PanelMenu.Button {
         });
         const clampedFill = Math.max(0, Math.min(100, Number(fillPct || 0)));
         const clampedUsed = Math.max(0, Math.min(100, Number(usedPct || 0)));
-        const fillCls =
-            clampedUsed >= critPct ? 'tg-level-fill tg-level-crit'
-            : clampedUsed >= warnPct ? 'tg-level-fill tg-level-warn'
-            : 'tg-level-fill';
-        const fillW = clampedFill > 0 ? Math.max(3, Math.round((clampedFill / 100) * barWidth)) : 0;
+        const remainingPct = Math.max(0, Math.min(100, 100 - clampedUsed));
+        const fillCls = this._dynamicFillClass(remainingPct);
+        const fillW = clampedFill > 0 ? Math.max(4, Math.round((clampedFill / 100) * barWidth)) : 0;
         track.set_child(new St.Widget({style_class: fillCls, style: `width: ${fillW}px;`}));
         row.add_child(track);
 
@@ -938,14 +953,28 @@ export default class TokenGoblinExtension extends Extension {
         this._cancellable = new Gio.Cancellable();
         this._timerId = null;
         this._settingSignals = [];
+        this._ifaceSettings = null;
+        this._ifaceSignalId = null;
         this._failCount = 0;
+
+        try {
+            this._ifaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+            this._ifaceSignalId = this._ifaceSettings.connect('changed::color-scheme', () => {
+                if (this._indicator) {
+                    this._indicator._applyVisualSettings();
+                    this._indicator._renderPopover();
+                }
+            });
+        } catch (_e) {
+            this._ifaceSettings = null;
+        }
 
         this._mountIndicator();
 
         const visualKeys = [
             'pill-format', 'panel-icon', 'show-status-dot', 'panel-pill-style',
-            'ui-style', 'card-layout', 'surface-mode', 'text-contrast', 'font-scale',
-            'accent-color', 'popover-width', 'compact-density',
+            'theme-mode', 'card-layout', 'font-scale',
+            'popover-width', 'compact-density',
             'show-token-bar', 'show-agents', 'max-agents', 'show-budget',
             'show-quotas', 'show-burn-rate',
         ];
@@ -1097,6 +1126,11 @@ export default class TokenGoblinExtension extends Extension {
             this._settings?.disconnect(id);
         }
         this._settingSignals = [];
+        if (this._ifaceSettings && this._ifaceSignalId) {
+            this._ifaceSettings.disconnect(this._ifaceSignalId);
+        }
+        this._ifaceSignalId = null;
+        this._ifaceSettings = null;
 
         if (this._indicator) {
             this._indicator.destroy();

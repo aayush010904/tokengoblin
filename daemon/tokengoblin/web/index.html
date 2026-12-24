@@ -19,9 +19,11 @@
       --subtle: #646a76;
       --bar-neutral: #9aa0ac;
       --accent: #f2f3f5;
-      --ok: #3b9e70;
+      --ok: #34d399;
+      --mid: #eab308;
+      --low: #f97316;
       --warn: #d99b26;
-      --crit: #d94b4b;
+      --crit: #ef4444;
       --c-cr: #3a8d99;
       --c-in: #4b7ec2;
       --c-out: #3b9e70;
@@ -49,6 +51,10 @@
         --subtle: #8b919e;
         --bar-neutral: #3a3f4b;
         --accent: #111318;
+        --ok: #16a34a;
+        --mid: #ca8a04;
+        --low: #ea580c;
+        --crit: #dc2626;
         --hm-0: #eceef1;
         --hm-1: #cde7dc;
         --hm-2: #8ecfb4;
@@ -69,6 +75,10 @@
       --subtle: #8b919e;
       --bar-neutral: #3a3f4b;
       --accent: #111318;
+      --ok: #16a34a;
+      --mid: #ca8a04;
+      --low: #ea580c;
+      --crit: #dc2626;
       --hm-0: #eceef1;
       --hm-1: #cde7dc;
       --hm-2: #8ecfb4;
@@ -328,10 +338,10 @@
       text-overflow: ellipsis;
     }
 
-    /* Ultra-slim 3px Borderless Tracks */
+    /* 4px Dynamic Quota Tracks */
     .track {
       width: 100%;
-      height: 3px;
+      height: 4px;
       border-radius: 999px;
       background: var(--track);
       overflow: hidden;
@@ -340,13 +350,69 @@
       width: 100%;
       height: 100%;
       border-radius: 999px;
-      background: var(--bar-neutral);
+      background: var(--ok);
       transform-origin: left center;
       transform: scaleX(0);
-      transition: transform 220ms ease;
+      transition: transform 220ms ease, background-color 180ms ease;
     }
+    .fill.lvl-high { background: var(--ok); }
+    .fill.lvl-mid  { background: var(--mid); }
+    .fill.lvl-low  { background: var(--low); }
+    .fill.lvl-crit { background: var(--crit); }
     .fill.warn { background: var(--warn); }
     .fill.crit { background: var(--crit); }
+
+    /* Bar Graph Day Switcher Controls */
+    .timeline-head-left {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .day-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 4px;
+      border-radius: 7px;
+      background: var(--surface-subtle);
+    }
+    .day-nav-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+    .day-nav-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--fg);
+    }
+    .day-nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+    .day-nav-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--fg);
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .day-today-btn {
+      font-size: 12px;
+      color: var(--ok);
+    }
 
     /* 2. Open Summary Metrics Row */
     .kpi-row {
@@ -527,12 +593,26 @@
       max-width: 300px;
     }
     .hm-cell {
+      appearance: none;
+      border: none;
+      padding: 0;
       aspect-ratio: 1 / 1;
       border-radius: 3px;
       background: var(--hm-0);
-      transition: opacity 100ms ease;
+      cursor: pointer;
+      transition: transform 110ms ease, opacity 100ms ease, outline-color 120ms ease;
     }
-    .hm-cell:hover { opacity: 0.78; }
+    .hm-cell:hover {
+      opacity: 0.9;
+      transform: scale(1.18);
+      z-index: 2;
+    }
+    .hm-cell.selected {
+      outline: 2px solid var(--fg);
+      outline-offset: 1px;
+      transform: scale(1.12);
+      z-index: 3;
+    }
     .hm-1 { background: var(--hm-1); }
     .hm-2 { background: var(--hm-2); }
     .hm-3 { background: var(--hm-3); }
@@ -991,7 +1071,15 @@
     <section class="grid-analytics">
       <div>
         <div class="section-head">
-          <h2>Usage over time</h2>
+          <div class="timeline-head-left">
+            <h2>Usage over time</h2>
+            <div class="day-nav" id="day-nav" role="group" aria-label="Switch day">
+              <button type="button" class="day-nav-btn" id="btn-day-prev" title="Previous day" aria-label="Previous day">&#8249;</button>
+              <span class="day-nav-label" id="day-nav-label">Today</span>
+              <button type="button" class="day-nav-btn" id="btn-day-next" title="Next day" aria-label="Next day" disabled>&#8250;</button>
+            </div>
+            <button type="button" class="text-btn day-today-btn hidden" id="btn-day-today">Back to today</button>
+          </div>
           <div class="legend-inline">
             <span><i class="swatch" style="background:var(--c-cr)"></i>Cache read</span>
             <span><i class="swatch" style="background:var(--c-in)"></i>Input</span>
@@ -1274,54 +1362,13 @@ tokengoblin log --agent my-agent --model gpt-5 --input 1500 --output 400</div>
 
       <div class="drawer-section">
         <h3>Appearance</h3>
-        <div class="field-row">
-          <div class="field">
-            <label for="cfg-theme">Appearance</label>
-            <select id="cfg-theme">
-              <option value="auto">System</option>
-              <option value="dark">Dark</option>
-              <option value="light">Light</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cfg-style">Canvas tone</label>
-            <select id="cfg-style">
-              <option value="adwaita">Neutral</option>
-              <option value="slate">Slate</option>
-              <option value="mono">Monochrome</option>
-            </select>
-          </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="cfg-font">Text size</label>
-            <select id="cfg-font">
-              <option value="sm">Small (13px)</option>
-              <option value="normal">Normal (14px)</option>
-              <option value="lg">Large (15px)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="cfg-density">Spacing</label>
-            <select id="cfg-density">
-              <option value="comfortable">Standard</option>
-              <option value="compact">Compact</option>
-            </select>
-          </div>
-        </div>
         <div class="field">
-          <label>Accent</label>
-          <div class="swatches" id="accent-swatches" role="group" aria-label="Accent color">
-            <button type="button" class="accent-btn" data-accent="blue" style="background:#3584e4" title="Blue" aria-label="Blue"></button>
-            <button type="button" class="accent-btn" data-accent="teal" style="background:#2190a4" title="Teal" aria-label="Teal"></button>
-            <button type="button" class="accent-btn" data-accent="green" style="background:#26a269" title="Green" aria-label="Green"></button>
-            <button type="button" class="accent-btn" data-accent="yellow" style="background:#c88800" title="Yellow" aria-label="Yellow"></button>
-            <button type="button" class="accent-btn" data-accent="orange" style="background:#e66100" title="Orange" aria-label="Orange"></button>
-            <button type="button" class="accent-btn" data-accent="red" style="background:#c01c28" title="Red" aria-label="Red"></button>
-            <button type="button" class="accent-btn" data-accent="pink" style="background:#d56199" title="Pink" aria-label="Pink"></button>
-            <button type="button" class="accent-btn" data-accent="purple" style="background:#9141ac" title="Purple" aria-label="Purple"></button>
-            <button type="button" class="accent-btn" data-accent="slate" style="background:#5e728a" title="Slate" aria-label="Slate"></button>
-          </div>
+          <label for="cfg-theme">Theme</label>
+          <select id="cfg-theme">
+            <option value="auto">System</option>
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
         </div>
         <label class="toggle-row">
           <span>Show 12-week activity</span>

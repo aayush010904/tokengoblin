@@ -65,64 +65,42 @@ export default class TokenGoblinPreferences extends ExtensionPreferences {
         window.set_default_size(680, 740);
 
         // ============================================================
-        // Page 1: Themes, UI Style Presets & Readability
+        // Page 1: Appearance (System / Dark / Light) & Sizing
         // ============================================================
         const pageTheme = new Adw.PreferencesPage({
-            title: 'Style & Themes',
+            title: 'Appearance',
             icon_name: 'applications-graphics-symbolic',
         });
 
         const styleGroup = new Adw.PreferencesGroup({
-            title: 'Appearance',
-            description: 'Changes apply immediately to the panel popover.',
+            title: 'Theme',
+            description: 'Follows your GNOME system theme automatically when set to System.',
         });
-        addComboRow(styleGroup, settings, 'ui-style', 'Style', 'Surface style for the popover', [
-            ['adwaita', 'Adwaita (Native)'],
-            ['frosted', 'Frosted (Blur My Shell)'],
-            ['slate', 'Slate'],
-            ['mono', 'Monochrome'],
+        addComboRow(styleGroup, settings, 'theme-mode', 'Theme', 'Choose Dark, Light, or follow GNOME System theme', [
+            ['system', 'System'],
+            ['dark', 'Dark'],
+            ['light', 'Light'],
         ]);
-        addComboRow(styleGroup, settings, 'card-layout', 'Layout', 'How limits and usage rows are arranged', [
+        pageTheme.add(styleGroup);
+
+        const layoutGroup = new Adw.PreferencesGroup({
+            title: 'Layout & Sizing',
+            description: 'Adjust popover density, text size, and width.',
+        });
+        addComboRow(layoutGroup, settings, 'card-layout', 'Layout', 'How limits and usage rows are arranged', [
             ['standard', 'Standard'],
             ['compact', 'Compact'],
             ['detailed', 'Detailed (cache % and reasoning)'],
         ]);
-        addComboRow(styleGroup, settings, 'accent-color', 'Accent Color', 'Color for primary actions and progress bars', [
-            ['blue', 'Blue (GNOME)'],
-            ['teal', 'Teal'],
-            ['green', 'Green'],
-            ['yellow', 'Yellow'],
-            ['orange', 'Orange'],
-            ['red', 'Red'],
-            ['pink', 'Pink'],
-            ['purple', 'Purple'],
-            ['slate', 'Slate'],
-        ]);
-        pageTheme.add(styleGroup);
-
-        const readGroup = new Adw.PreferencesGroup({
-            title: 'Readability',
-            description: 'Adjust contrast, text size, and surface opacity.',
-        });
-        addComboRow(readGroup, settings, 'text-contrast', 'Text Contrast', 'Match your shell theme', [
-            ['dark-crisp', 'Dark Shell'],
-            ['high-contrast', 'High Contrast'],
-            ['light-crisp', 'Light Shell'],
-        ]);
-        addComboRow(readGroup, settings, 'font-scale', 'Font Scale', 'Text size inside the popover', [
+        addComboRow(layoutGroup, settings, 'font-scale', 'Font Scale', 'Text size inside the popover', [
             ['sm', 'Small (9pt)'],
             ['normal', 'Normal (10pt)'],
             ['lg', 'Large (11pt)'],
             ['xl', 'Extra Large (12pt)'],
         ]);
-        addComboRow(readGroup, settings, 'surface-mode', 'Surface Opacity', 'Controls background translucency for Blur My Shell', [
-            ['solid', 'Solid Adwaita'],
-            ['frosted', 'Frosted'],
-            ['blur-native', 'Translucent'],
-        ]);
-        addSpinRow(readGroup, settings, 'popover-width', 'Popover Width (px)', 'Width of the dropdown popover', 320, 540, 10);
-        addSwitchRow(readGroup, settings, 'compact-density', 'Compact Padding', 'Reduce vertical spacing between rows');
-        pageTheme.add(readGroup);
+        addSpinRow(layoutGroup, settings, 'popover-width', 'Popover Width (px)', 'Width of the dropdown popover', 320, 540, 10);
+        addSwitchRow(layoutGroup, settings, 'compact-density', 'Compact Padding', 'Reduce vertical spacing between rows');
+        pageTheme.add(layoutGroup);
         window.add(pageTheme);
 
         // ============================================================

@@ -2,6 +2,7 @@
 (function () {
   const state = {
     range: "today",
+    selectedDate: null,
     slice: "agent",
     config: null,
     summary: null,
@@ -11,6 +12,40 @@
     failCount: 0,
     lastOpener: null,
   };
+
+  function todayIso() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  }
+
+  function shiftIsoDate(iso, deltaDays) {
+    const [y, m, d] = iso.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    dt.setDate(dt.getDate() + deltaDays);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, "0");
+    const dd = String(dt.getDate()).padStart(2, "0");
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function formatDayLabel(iso) {
+    if (!iso) return "Today";
+    const [y, m, d] = iso.split("-").map(Number);
+    const dt = new Date(y, m - 1, d);
+    const str = dt.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+    return iso === todayIso() ? `${str} (Today)` : str;
+  }
+
+  function dynamicFillClass(remainingPct) {
+    const rem = Math.max(0, Math.min(100, Number(remainingPct || 0)));
+    if (rem >= 70) return "fill lvl-high";
+    if (rem >= 40) return "fill lvl-mid";
+    if (rem >= 15) return "fill lvl-low";
+    return "fill lvl-crit";
+  }
 
   /* Official verbatim inline SVG logos (bare, zero icon tiles) */
   const LOGOS = {
@@ -232,7 +267,7 @@
         const used = Number(q.used_pct || 0);
         const rem = q.remaining_pct !== undefined ? Number(q.remaining_pct) : Math.max(0, 100 - used);
         const frac = Math.max(0, Math.min(1, rem / 100));
-        const fillCls = used >= critPct ? "fill crit" : used >= warnPct ? "fill warn" : "fill";
+        const fillCls = dynamicFillClass(rem);
         const resetNote = q.inactive
           ? "Window idle"
           : q.expired
@@ -273,7 +308,7 @@
       for (const q of s.quotas || []) {
         const pct = Number(q.pct || 0);
         const frac = Math.max(0, Math.min(1, pct / 100));
-        const fillCls = pct >= critPct ? "fill crit" : pct >= warnPct ? "fill warn" : "fill";
+        const fillCls = dynamicFillClass(100 - pct);
         items.push(`
           <div class="limit-item">
             <div class="limit-label">${logoForName(q.label, 15)}<span>${esc(q.label)}</span></div>
@@ -290,7 +325,7 @@
     if (budgetActive && b.daily_usd !== undefined) {
       const dPct = Number(b.daily_pct || 0);
       const dFrac = Math.max(0, Math.min(1, dPct / 100));
-      const dCls = dPct >= critPct ? "fill crit" : dPct >= warnPct ? "fill warn" : "fill";
+      const dCls = dynamicFillClass(100 - dPct);
       const subLabels = (s.subscription && Array.isArray(s.subscription.labels)) ? s.subscription.labels : [];
       const subNote = b.source === "subscription" && subLabels.length
         ? subLabels.join(", ")
@@ -470,12 +505,58 @@
     });
   }
 
+  function syncDayNavUI() {
+    const labelEl = document.getElementById("day-nav-label");
+    const nextBtn = document.getElementById("btn-day-next");
+    const todayBtn = document.getElementById("btn-day-today");
+    const today = todayIso();
+    const activeDate = state.selectedDate || (state.range === "today" ? today : null);
+
+    if (state.selectedDate) {
+      labelEl.textContent = formatDayLabel(state.selectedDate);
+      const isToday = state.selectedDate >= today;
+      nextBtn.disabled = isToday;
+      todayBtn.classList.toggle("hidden", isToday);
+    } else {
+      const rangeLabels = { today: formatDayLabel(today), "5h": "Last 5h", "7d": "Last 7d", "30d": "Last 30d", all: "All time" };
+      labelEl.textContent = rangeLabels[state.range] || "Today";
+      nextBtn.disabled = true;
+      todayBtn.classList.add("hidden");
+    }
+
+    document.querySelectorAll("#heatmap-grid .hm-cell").forEach((cell) => {
+      cell.classList.toggle("selected", Boolean(activeDate && cell.dataset.date === activeDate));
+    });
+  }
+
+  async function selectTimelineDate(iso) {
+    const today = todayIso();
+    if (iso && iso > today) iso = today;
+    state.selectedDate = iso;
+    syncDayNavUI();
+    try {
+      const url = state.selectedDate
+        ? `/api/timeline?date=${encodeURIComponent(state.selectedDate)}`
+        : `/api/timeline?range=${encodeURIComponent(state.range)}`;
+      const timeline = await fetch(url).then((r) => r.json());
+      renderTimeline(timeline.buckets);
+    } catch (_e) {
+      /* ignore transient fetch error */
+    }
+  }
+
   function renderHeatmap(cells) {
     const el = document.getElementById("heatmap-grid");
     const list = Array.isArray(cells) ? cells : [];
+    const activeDate = state.selectedDate || (state.range === "today" ? todayIso() : null);
     el.innerHTML = list.map((c) => `
-      <div class="hm-cell ${c.level ? "hm-" + c.level : ""}" title="${esc(c.date)}: ${fmtTok(c.tokens)} tokens (${fmtMoney(c.cost_usd)})"></div>
+      <button type="button" class="hm-cell ${c.level ? "hm-" + c.level : ""} ${activeDate === c.date ? "selected" : ""}" data-date="${esc(c.date)}" title="${esc(c.date)}: ${fmtTok(c.tokens)} tokens (${fmtMoney(c.cost_usd)}) — click to view" aria-label="${esc(c.date)}: ${fmtTok(c.tokens)} tokens"></button>
     `).join("");
+    el.querySelectorAll(".hm-cell").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectTimelineDate(btn.dataset.date);
+      });
+    });
     const peak = list.reduce((m, c) => (Number(c.tokens || 0) > m ? Number(c.tokens || 0) : m), 0);
     document.getElementById("hm-peak").textContent = peak > 0 ? `Peak ${fmtTok(peak)}` : "";
   }
@@ -644,11 +725,14 @@
   async function refreshAll() {
     const banner = document.getElementById("error-banner");
     try {
+      const timelineUrl = state.selectedDate
+        ? `/api/timeline?date=${encodeURIComponent(state.selectedDate)}`
+        : `/api/timeline?range=${encodeURIComponent(state.range)}`;
       const [health, cfg, summary, timeline, heatmap, conn] = await Promise.all([
         fetch("/api/health").then((r) => { if (!r.ok) throw new Error("health"); return r.json(); }),
         fetch("/api/config").then((r) => r.json()),
         fetch(`/api/summary?range=${encodeURIComponent(state.range)}`).then((r) => r.json()),
-        fetch(`/api/timeline?range=${encodeURIComponent(state.range)}`).then((r) => r.json()),
+        fetch(timelineUrl).then((r) => r.json()),
         fetch("/api/heatmap?days=84").then((r) => r.json()),
         fetch("/api/connectors").then((r) => r.json()),
       ]);
@@ -660,6 +744,7 @@
       renderSummary(summary);
       renderTimeline(timeline.buckets);
       renderHeatmap(heatmap.cells);
+      syncDayNavUI();
       renderConnectors(conn);
     } catch (_e) {
       state.failCount += 1;
@@ -739,11 +824,7 @@
       : `<span class="subtle">Start tokengoblind to load subscription presets.</span>`;
     plansBox.querySelectorAll("input[type=checkbox]").forEach((cb) => cb.addEventListener("change", updateBudgetPreview));
 
-    chosenAccent = normalizeAccent(ui.accent);
-    document.getElementById("cfg-style").value = normalizeStyle(ui.style_preset);
     document.getElementById("cfg-theme").value = ui.theme || "auto";
-    document.getElementById("cfg-font").value = ui.font_scale || "normal";
-    document.getElementById("cfg-density").value = ui.density || "comfortable";
     document.getElementById("cfg-billing").value = cfg.billing_mode || "hybrid";
     document.getElementById("cfg-sub-custom").value = sub.custom_monthly_usd || 0;
     document.getElementById("cfg-budget-enabled").checked = bud.enabled !== false;
@@ -761,9 +842,6 @@
     document.getElementById("cfg-agy-enabled").checked = lim.agy_enabled !== false;
     document.getElementById("cfg-agy-path").value = lim.agy_path || "";
     document.getElementById("cfg-codex-enabled").checked = lim.codex_enabled !== false;
-    document.querySelectorAll("#accent-swatches .accent-btn").forEach((x) => {
-      x.classList.toggle("active", x.dataset.accent === chosenAccent);
-    });
     updateBudgetPreview();
   }
 
@@ -779,6 +857,7 @@
   document.querySelectorAll("#range-seg button").forEach((b) => {
     b.addEventListener("click", () => {
       state.range = b.dataset.range;
+      state.selectedDate = null;
       document.querySelectorAll("#range-seg button").forEach((x) => {
         const active = x === b;
         x.classList.toggle("active", active);
@@ -786,6 +865,20 @@
       });
       refreshAll();
     });
+  });
+
+  document.getElementById("btn-day-prev").addEventListener("click", () => {
+    const base = state.selectedDate || todayIso();
+    selectTimelineDate(shiftIsoDate(base, -1));
+  });
+  document.getElementById("btn-day-next").addEventListener("click", () => {
+    if (!state.selectedDate) return;
+    const next = shiftIsoDate(state.selectedDate, 1);
+    const today = todayIso();
+    selectTimelineDate(next >= today ? null : next);
+  });
+  document.getElementById("btn-day-today").addEventListener("click", () => {
+    selectTimelineDate(null);
   });
 
   document.querySelectorAll("#currency-seg button").forEach((b) => {
@@ -905,11 +998,7 @@
         codex_enabled: document.getElementById("cfg-codex-enabled").checked,
       },
       ui: {
-        style_preset: document.getElementById("cfg-style").value,
         theme: document.getElementById("cfg-theme").value,
-        font_scale: document.getElementById("cfg-font").value,
-        accent: chosenAccent || normalizeAccent(state.config && state.config.ui && state.config.ui.accent),
-        density: document.getElementById("cfg-density").value,
         enable_glow: false,
         show_heatmap: document.getElementById("cfg-show-heatmap").checked,
         show_quotas: document.getElementById("cfg-show-quotas").checked,

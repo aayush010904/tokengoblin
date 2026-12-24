@@ -27,7 +27,11 @@
       <summary>Panel pill appearance: native (Blur My Shell friendly), glass, tinted</summary>
     </key>
 
-    <!-- Card UI Style Presets, Readability & Blur My Shell Surface Modes -->
+    <!-- Appearance & Theme (System / Dark / Light) -->
+    <key name="theme-mode" type="s">
+      <default>'system'</default>
+      <summary>Popover theme mode: system (follows GNOME color-scheme), dark, light</summary>
+    </key>
     <key name="ui-style" type="s">
       <default>'adwaita'</default>
       <summary>Visual UI theme preset: adwaita, frosted, slate, mono</summary>

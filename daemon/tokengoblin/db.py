@@ -513,8 +513,72 @@ class TokenDB:
             "alerts": self.get_unacked_alerts(),
         }
 
-    def get_timeline(self, range_key: str = "today", now: float | None = None) -> list[dict[str, Any]]:
+    def get_timeline(
+        self,
+        range_key: str = "today",
+        now: float | None = None,
+        date_str: str | None = None,
+    ) -> list[dict[str, Any]]:
         now = now if now is not None else time.time()
+        local_now = dt.datetime.fromtimestamp(now)
+
+        if date_str:
+            try:
+                target_day = dt.date.fromisoformat(date_str.strip())
+            except ValueError:
+                target_day = None
+            if target_day is not None:
+                start_dt = dt.datetime.combine(target_day, dt.time.min)
+                end_dt = start_dt + dt.timedelta(days=1)
+                start_ts = start_dt.timestamp()
+                end_ts = end_dt.timestamp()
+                with self._lock:
+                    rows = self._conn.execute(
+                        """
+                        SELECT ts, input_tokens, output_tokens, cache_read_tokens,
+                               cache_write_tokens, reasoning_tokens, cost_usd
+                        FROM events
+                        WHERE ts >= ? AND ts < ?
+                        ORDER BY ts ASC
+                        """,
+                        (start_ts, end_ts),
+                    ).fetchall()
+                buckets: dict[str, dict[str, Any]] = {}
+                max_hour = (local_now.hour + 1) if target_day == local_now.date() else 24
+                max_hour = max(6, min(24, max_hour))
+                for h in range(max_hour):
+                    bdt = start_dt + dt.timedelta(hours=h)
+                    bkey = bdt.strftime("%Y-%m-%d %H")
+                    buckets[bkey] = {
+                        "label": bdt.strftime("%H:00"),
+                        "input_tokens": 0,
+                        "output_tokens": 0,
+                        "cache_read_tokens": 0,
+                        "cache_write_tokens": 0,
+                        "reasoning_tokens": 0,
+                        "cost_usd": 0.0,
+                    }
+                for r in rows:
+                    bkey = dt.datetime.fromtimestamp(float(r["ts"])).strftime("%Y-%m-%d %H")
+                    if bkey not in buckets:
+                        buckets[bkey] = {
+                            "label": dt.datetime.fromtimestamp(float(r["ts"])).strftime("%H:00"),
+                            "input_tokens": 0,
+                            "output_tokens": 0,
+                            "cache_read_tokens": 0,
+                            "cache_write_tokens": 0,
+                            "reasoning_tokens": 0,
+                            "cost_usd": 0.0,
+                        }
+                    b = buckets[bkey]
+                    b["input_tokens"] += int(r["input_tokens"])
+                    b["output_tokens"] += int(r["output_tokens"])
+                    b["cache_read_tokens"] += int(r["cache_read_tokens"])
+                    b["cache_write_tokens"] += int(r["cache_write_tokens"])
+                    b["reasoning_tokens"] += int(r["reasoning_tokens"])
+                    b["cost_usd"] = round(b["cost_usd"] + float(r["cost_usd"]), 4)
+                return list(buckets.values())
+
         key = (range_key or "today").lower()
         since = range_to_since(key, now)
 
@@ -530,8 +594,7 @@ class TokenDB:
                 (since,),
             ).fetchall()
 
-        buckets: dict[str, dict[str, Any]] = {}
-        local_now = dt.datetime.fromtimestamp(now)
+        buckets = {}
 
         if key in ("today", "24h", "5h"):
             hours = 5 if key == "5h" else (local_now.hour + 1 if key == "today" else 24)
